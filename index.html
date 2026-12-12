@@ -215,8 +215,9 @@ body.touch.portrait #turn { display: grid; }
   <p class="muted">the game saves each morning in this browser. tap to close</p>
 </div></div>
 <script>
-// Keep hold of every audio context the game opens, so the page can pause sound itself when the
-// tab is hidden or closed (the engine has no pause-on-hide yet).
+// Keep hold of every audio context the game opens, so the page can wake sound on the first
+// touch and close it when the page goes away. The engine itself pauses sound and the game clock
+// while the tab is hidden.
 (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
@@ -660,7 +661,7 @@ document.addEventListener("touchmove", (e) => { if (touch && !e.target.closest("
 document.addEventListener("contextmenu", (e) => { if (touch) e.preventDefault(); });
 
 function audible() {
-  const on = sound && document.visibilityState === "visible";
+  const on = sound;
   for (const c of window.__btAudio || []) { (on ? c.resume() : c.suspend()).catch(() => {}); }
 }
 $("jbtn").addEventListener("click", () => { toggleJournal(); canvas.focus(); });
@@ -699,7 +700,6 @@ $("motion").addEventListener("click", () => { calm = !calm; store.set(MOTION, ca
 if (sysCalm.addEventListener) sysCalm.addEventListener("change", () => { if (store.get(MOTION) === null) { calm = sysCalm.matches; applyMotion(); } });
 applyMotion();
 
-document.addEventListener("visibilitychange", audible);
 addEventListener("pagehide", () => { for (const c of window.__btAudio || []) c.close().catch(() => {}); });
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 $("rules").addEventListener("click", () => {
@@ -709,7 +709,7 @@ $("rules").addEventListener("click", () => {
 });
 $("rulesbox").addEventListener("click", () => { $("rulesbox").hidden = true; canvas.focus(); });
 
-init("./bt-94f7bceba1e3.wasm").then(() => {
+init("./bt-d6e75da2a61e.wasm").then(() => {
   ready = true;
   bt_touch(touch);
   bt_motion(calm);
