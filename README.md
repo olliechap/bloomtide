@@ -10,7 +10,8 @@ hosting: `index.html`, `game.js` and one content-hashed `bt-*.wasm` file. There 
 step on the host. The game saves each morning in the browser's local storage.
 
 Controls: WASD or arrows to walk, E or space to use things, hold the right mouse button to cast
-and release to throw, left click to swing the rod, B to build at home, J for Kip's journal.
+and release to throw, left click to swing the rod, 1 to 4 to pick what Kip holds (rod, seeds,
+a flower to give, hammer), I or Tab for the bag, B to build at home, J for Kip's journal.
 
 On a phone (landscape): your left thumb anywhere on the left of the screen is a stick, CAST
 (hold, slide to aim, let go), SWING and USE are on the right, and tapping a person or thing

@@ -70,6 +70,34 @@ header, footer { display: flex; justify-content: space-between; align-items: bas
 #journal .no { color: var(--faint); }
 #journal p { margin: 4px 0 0; }
 #loading { position: absolute; inset: 0; display: grid; place-items: center; }
+#inv { cursor: pointer; }
+#hand { left: 8px; bottom: 8px; padding: 4px 5px; display: flex; flex-direction: column; gap: 3px; }
+#hand .row { display: flex; gap: 4px; }
+#hand .slot { cursor: pointer; }
+#hand .slot.on { border-color: var(--ink); outline: 1px solid var(--ink); }
+#hand .slot.off canvas { opacity: .35; }
+#hand .slot u { position: absolute; left: 1px; top: -1px; font-size: 9px; text-decoration: none; color: var(--faint); }
+#hand .what { font-size: 11px; color: var(--muted); white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+#orders { left: 8px; top: 8px; padding: 4px 7px; max-width: 58%; }
+#orders .o { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+#orders .o span { overflow: hidden; text-overflow: ellipsis; }
+#orders .o i { display: inline-block; width: 7px; height: 7px; border: 1px solid var(--ink); flex: none; }
+#orders .o.ready b { font-weight: 600; }
+#orders .o.late em { color: var(--ink); }
+#orders em { font-style: normal; color: var(--muted); }
+#toast { left: 50%; top: 8px; transform: translateX(-50%); padding: 4px 10px; font-weight: 600; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+#toast::before { content: "✿ "; color: #e8b84a; }
+#bagp { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 16px; width: 330px; max-width: 94%; max-height: 92%; overflow: auto; z-index: 3; }
+#bagp h1 { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+#bagp h2 { font-size: 13px; font-weight: 400; color: var(--muted); margin: 8px 0 2px; }
+#bagp .row { display: flex; gap: 6px; align-items: center; }
+#bagp .row canvas { flex: none; image-rendering: pixelated; }
+#bagp .row i { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
+#bagp button.row { width: 100%; text-align: left; padding: 1px 0; }
+#bagp button.row:hover span:first-of-type, #bagp button.row.on span:first-of-type { text-decoration: underline; }
+#bagp .no { color: var(--faint); }
+#bagp p { margin: 6px 0 0; }
+#journal .hearts { letter-spacing: 1px; }
 #fr { display: flex; gap: 10px; }
 #fr .sep { color: var(--faint); }
 #pad, #stick, #turn { display: none; }
@@ -95,6 +123,15 @@ body.touch #fr button { border: 1px solid var(--ink); background: #fff; min-heig
 body.touch.narrow #inv { top: 52px; }
 body.touch #inv .slot { width: 26px; height: 26px; }
 body.touch #inv .slot canvas { left: 4px; top: 4px; }
+body.touch #hand { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--sb) + 10px); z-index: 2; align-items: center; }
+body.touch #hand .slot { width: 44px; height: 44px; }
+body.touch #hand .slot canvas { left: 5px; top: 5px; }
+body.touch #hand .slot u { display: none; }
+body.touch #hand .slot b { font-size: 12px; right: 2px; bottom: 0; }
+body.touch #orders { position: static; border: 0; padding: 0; margin-top: 4px; max-width: none; background: none; }
+body.touch.narrow #orders { font-size: 13px; }
+body.touch #toast { position: fixed; top: calc(var(--st) + 8px); }
+body.touch #bagp button.row { min-height: 34px; }
 
 body.touch #pad { display: block; position: fixed; right: calc(var(--sr) + 10px); bottom: calc(var(--sb) + 10px); width: 196px; height: 196px; z-index: 2; pointer-events: none; }
 #pad .btn { position: absolute; pointer-events: auto; background: #fff; border: 1px solid var(--ink); display: grid; place-items: center;
@@ -142,10 +179,14 @@ body.touch.portrait #turn { display: grid; }
     <div id="build" class="panel" hidden></div>
     <div id="sheet" class="panel" hidden></div>
     <div id="journal" class="panel" hidden></div>
+    <div id="orders" class="panel" hidden></div>
+    <div id="hand" class="panel" hidden><div class="what"></div><div class="row"></div></div>
+    <div id="toast" class="panel" hidden></div>
+    <div id="bagp" class="panel" hidden></div>
   </div>
   <footer>
     <span id="status" class="muted"></span>
-    <span id="fr"><button id="jbtn" type="button">journal</button><span class="sep">·</span><button id="motion" type="button">motion on</button><span class="sep">·</span><button id="sound" type="button">sound on</button></span>
+    <span id="fr"><button id="bagbtn" type="button">bag</button><span class="sep">·</span><button id="jbtn" type="button">journal</button><span class="sep">·</span><button id="motion" type="button">motion on</button><span class="sep">·</span><button id="sound" type="button">sound on</button></span>
   </footer>
 </div></div>
 <div id="pad">
@@ -165,8 +206,9 @@ body.touch.portrait #turn { display: grid; }
 <div id="rulesbox" hidden><div class="panel">
   <h1>how to play</h1>
   <p>Dad's fish stall has a bill to pay at the end of every season: four seasons, seven days each, one year. Fish, grow and sell flowers to keep the stall open.</p>
-  <p class="keys">walk with wasd or the arrow keys. e or space uses what's in front of you. hold the right mouse button to wind up a cast and let go to throw it at the cursor: the longer you hold, the further it goes. left click swings the rod, which cuts weeds. b builds at home, j opens kip's journal.</p>
-  <p class="thumbs">put your left thumb anywhere on the left of the screen to walk: push further to go faster. hold CAST to wind up a throw, steer it with the stick or by sliding off the button, and let go to throw. SWING swings the rod, which cuts weeds. USE shows up when something is in reach. you can also tap a person, a stall or a thing to go and use it.</p>
+  <p class="keys">walk with wasd or the arrow keys. e or space uses what's in front of you. hold the right mouse button to wind up a cast and let go to throw it at the cursor: the longer you hold, the further it goes. left click swings the rod, which cuts weeds. 1 to 4 pick what kip holds: the rod, seeds to sow, a flower to give, or the hammer to build at home (press a slot again to switch seeds or flowers). i or tab opens the bag, j the journal.</p>
+  <p>townsfolk wait in the square with orders: bring what they ask before it's due for good pay, and after three orders they'll give you something special. every Florble has a favourite flower: hold it out to win one over in a single go, or to make a friend bloom more. the wood gets rarer the further west you go, with gold chests and keepsakes, and once you've made a friend, fairy rings take you home in a step.</p>
+  <p class="thumbs">put your left thumb anywhere on the left of the screen to walk: push further to go faster. hold CAST to wind up a throw, steer it with the stick or by sliding off the button, and let go to throw. SWING swings the rod, which cuts weeds. USE shows up when something is in reach. you can also tap a person, a stall or a thing to go and use it. the four slots at the bottom pick what kip holds: the rod, seeds, a flower to give, or the hammer at home. tap a slot again to switch. tap the bag at the top right to see everything you carry.</p>
   <p>cast into water to fish (tap when the needle is in the yellow), or onto a seed pod or crate to reel it in. each season brings its own fish and its own flowers in bloom.</p>
   <p>there are three places. home has your cottage and a field: plant seeds anywhere in it and build paths, fences, flower boxes, benches, lamps and Florble houses. the road north of home leads to town, where Dad's fish shop and your flower shop are. walk in to sell, and upgrade each shop at its counter. the last day of each season is market day, with more shoppers.</p>
   <p>the forest, west of town, grows a new way every morning. find wild flowers, chests, Mum's little tins and shy Florbles there. pat a Florble until it trusts you, and it moves to your field to plant and share blooms.</p>
@@ -185,7 +227,7 @@ body.touch.portrait #turn { display: grid; }
 })();
 </script>
 <script type="module">
-import init, { bt_ui, bt_act, bt_tap, bt_sound, bt_pointer, bt_stick, bt_swing, bt_cast, bt_aim, bt_build, bt_touch, bt_load, bt_take_save, bt_motion } from "./game.js";
+import init, { bt_ui, bt_act, bt_tap, bt_sound, bt_pointer, bt_stick, bt_swing, bt_cast, bt_aim, bt_build, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick } from "./game.js";
 {
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
@@ -203,8 +245,8 @@ function setTouch(on) {
   if (touch === on) return;
   touch = on;
   document.body.classList.toggle("touch", on);
-  if (on) { $("hl").append($("status")); $("fr").prepend($("rules")); }
-  else { $("col").querySelector("footer").prepend($("status")); $("hr").append($("rules")); }
+  if (on) { $("hl").append($("status"), $("orders")); $("fr").prepend($("rules")); }
+  else { $("col").querySelector("footer").prepend($("status")); $("hr").append($("rules")); $("stage").append($("orders")); }
   if (ready) bt_touch(on);
   fit();
 }
@@ -244,14 +286,22 @@ const ART = {
   fish: ["........", "...##...", ".#####.#", "#o######", "#######.", ".#####.#", "...##...", "........"],
   flower: ["...##...", "..####..", ".##oo##.", "..####..", "...##...", "...#..#.", "...#.##.", "...##..."],
   seed: ["........", "..####..", ".#oo###.", ".######.", ".######.", "..####..", "...##...", "........"],
+  rod: [".......#", "......#o", ".....#.o", "....#..o", "...#...o", "..#....o", ".#....oo", "#.......",],
+  hammer: ["..####..", "..####..", "..####..", "...##...", "...##...", "...##...", "...##...", "...##..."],
+  keep: ["........", "...##...", "..#oo#..", ".#o###..", ".######.", "..####..", "...##...", "........"],
 };
-function icon(kind, colour) {
+function icon(kind, colour, size) {
   const c = document.createElement("canvas");
-  c.width = 8; c.height = 8; c.style.width = "16px"; c.style.height = "16px";
+  const px = (size || 16) + "px";
+  c.width = 8; c.height = 8; c.style.width = px; c.style.height = px;
   const g = c.getContext("2d");
+  colour = colour || "#d8d4cc";
   ART[kind].forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch === ".") return;
-    g.fillStyle = kind === "seed" ? (ch === "o" ? colour : "#b08a64")
+    if (kind === "rod") g.fillStyle = ch === "o" ? "#8b877f" : "#8a6a48";
+    else if (kind === "hammer") g.fillStyle = y < 3 ? "#8b877f" : "#b08a64";
+    else if (kind === "keep") g.fillStyle = ch === "o" ? "#ffffff" : colour;
+    else g.fillStyle = kind === "seed" ? (ch === "o" ? colour : "#b08a64")
       : ch === "o" ? (kind === "fish" ? "#1c1b19" : "#fffae8") : (kind === "flower" && y > 4 ? "#7fa06a" : colour);
     g.fillRect(x, y, 1, 1);
   }));
@@ -269,7 +319,7 @@ function portrait(kind, colour) {
     g.fillStyle = "#1c1b19"; g.fillRect(4, 6, 1, 1); g.fillRect(6, 6, 1, 1);
   } else if (kind) {
     disc(5, 12, 5, colour); disc(5, 5, 3.2, "#f2d2b8");
-    disc(5, 3.6, 3, kind === "dad" ? "#b8b2ac" : "#c49a74");
+    disc(5, 3.6, 3, kind === "dad" ? "#b8b2ac" : kind === "townie" ? "#7a6450" : "#c49a74");
     if (kind === "dad") { g.fillStyle = "#f1dda0"; g.fillRect(1, 2, 9, 1); }
   }
   p.hidden = !kind;
@@ -282,12 +332,71 @@ function drawJournal(u) {
   const nf = j.fish.filter((f) => f[2]).length, nb = j.florbles.filter((b) => b[2]).length;
   const fish = j.fish.map(([n, p, got]) => got ? `<div class="row"><span>${esc(n)}</span><i></i><span>$${p}</span></div>` : `<div class="row no"><span>???</span><i></i><span>$${p}</span></div>`).join("");
   const flo = j.florbles.map(([n, met, friend]) => `<div class="row${met ? "" : " no"}"><span>${met ? esc(n) : "???"}</span><i></i><span>${friend ? "friend" : met ? "shy" : ""}</span></div>`).join("");
+  const loves = j.florbles.filter((b) => b[1]).map(([n, , , love]) => `<div class="row${love ? "" : " no"}"><span>${esc(n)}</span><i></i><span>${love ? "loves " + esc(love) : "pat it to find out"}</span></div>`).join("") || `<p class="no">meet a Florble in the wood first.</p>`;
+  const nk = j.keeps.filter((k) => k[2]).length;
+  const keeps = j.keeps.map(([n, hint, got]) => got ? `<div class="row"><span>${esc(n)}</span></div>` : `<div class="row no"><span>??? <em>${esc(hint)}</em></span></div>`).join("");
+  const folk = j.folk.map(([n, role, fond, gifted]) => `<div class="row"><span>${esc(n)} <span class="no">${esc(role)}</span></span><i></i><span class="hearts">${"♥".repeat(fond)}<span class="no">${"♡".repeat(3 - fond)}</span>${gifted ? " ✿" : ""}</span></div>`).join("");
+  const miles = j.miles.map(([what, reward, done]) => `<div class="row${done ? "" : " no"}"><span>${done ? "✓" : "○"} ${esc(what)}: ${esc(reward)}</span></div>`).join("");
   const notes = j.notes.length ? j.notes.map((t) => `<p>"${esc(t)}"</p>`).join("") : `<p class="no">none yet. look for a little tin in the wood.</p>`;
-  const html = `<h1>kip's journal</h1><div class="cols"><div><h2>fish ${nf}/${j.fish.length}</h2>${fish}</div><div><h2>florbles ${nb}/${j.florbles.length}</h2>${flo}</div></div><h2>mum's notes ${j.notes.length}/5</h2>${notes}<p class="no">${touch ? "tap" : "j or tap"} to close</p>`;
+  const html = `<h1>kip's journal</h1><div class="cols"><div><h2>fish ${nf}/${j.fish.length}</h2>${fish}</div><div><h2>florbles ${nb}/${j.florbles.length}</h2>${flo}</div></div>` +
+    `<h2>favourite flowers</h2>${loves}<h2>keepsakes ${nk}/8</h2><div class="cols">${keeps}</div><h2>townsfolk</h2>${folk}<h2>collections</h2>${miles}` +
+    `<h2>mum's notes ${j.notes.length}/5</h2>${notes}<p class="no">${touch ? "tap" : "j or tap"} to close</p>`;
   if ($("journal").innerHTML !== html) $("journal").innerHTML = html;
 }
+let bagOpen = false;
+function drawBag(u) {
+  const b = $("bagp");
+  const rows = (kind) => u.items.filter((it) => it.kind === kind);
+  const fishRows = rows("fish").map((it) => `<div class="row" data-k="fish"><canvas data-i="fish" data-c="${it.c}"></canvas><span>${esc(it.name)} ×${it.n}</span><i></i><span>$${it.price} each</span></div>`).join("") || `<p class="no">no fish. try the jetty in town.</p>`;
+  const pick = (kind, seed) => rows(kind).map((it) => `<button type="button" class="row" data-seed="${seed ? 1 : 0}" data-sp="${it.sp}"><canvas data-i="${kind}" data-c="${it.c}"></canvas><span>${esc(it.name)} ×${it.n}</span><i></i><span>${seed ? "sow" : "hold out"}</span></button>`).join("");
+  const flowers = pick("flower", false) || `<p class="no">no flowers. gather some in the wood.</p>`;
+  const seeds = pick("seed", true) || `<p class="no">no seeds.</p>`;
+  const keeps = u.keeps.length ? u.keeps.map(([n, c]) => `<div class="row"><canvas data-i="keep" data-c="${c}"></canvas><span>${esc(n)}</span></div>`).join("") : `<p class="no">none yet. look for glints on the beach and chests in the wood.</p>`;
+  const html = `<h1>kip's bag</h1><h2>basket ${u.fish[0]}/${u.fish[1]}</h2>${fishRows}<h2>flowers ${u.flowers[0]}/${u.flowers[1]} · ${touch ? "tap" : "click"} one to hold it out</h2>${flowers}` +
+    `<h2>seeds · ${touch ? "tap" : "click"} to hold them for sowing</h2>${seeds}<h2>keepsakes ${u.keeps.length}/8</h2>${keeps}<p class="no">${touch ? "tap here" : "i, tab or click here"} to close</p>`;
+  if (b.dataset.html === html) return;
+  b.dataset.html = html;
+  b.innerHTML = html;
+  for (const c of b.querySelectorAll("canvas[data-i]")) c.replaceWith(icon(c.dataset.i, c.dataset.c));
+}
+function toggleBag(on) {
+  bagOpen = on === undefined ? !bagOpen : on;
+  if (bagOpen && journalOpen) toggleJournal(false);
+  $("bagp").hidden = !bagOpen;
+  if (bagOpen && lastU) drawBag(lastU);
+}
+let handKey = "";
+function drawHand(u, on) {
+  show("hand", on);
+  if (!on) return;
+  const sel = u.building ? 3 : u.hand;
+  const key = JSON.stringify([u.slots, sel, touch]);
+  if (key === handKey) return;
+  handKey = key;
+  const held = u.slots[sel];
+  $("hand").querySelector(".what").textContent = held.n ? `${held.name} ×${held.n}` : held.name;
+  $("hand").querySelector(".row").replaceChildren(...u.slots.map((sl, i) => {
+    const d = document.createElement("div");
+    d.className = "slot" + (i === sel ? " on" : "") + (sl.c === null ? " off" : "");
+    d.dataset.slot = i;
+    d.append(icon(sl.kind, sl.c, touch ? 32 : 16));
+    const k = document.createElement("u"); k.textContent = i + 1; d.append(k);
+    if (sl.n) { const n = document.createElement("b"); n.textContent = sl.n; d.append(n); }
+    return d;
+  }));
+}
+let ordersKey = "";
+function drawOrders(u, on) {
+  const el = $("orders");
+  show("orders", on && u.orders.length > 0);
+  if (!on || !u.orders.length) return;
+  const html = `<em>orders</em>` + u.orders.map((o) => `<div class="o${o.have >= o.count ? " ready" : ""}${o.late ? " late" : ""}"><i style="background:${o.c}"></i><span><b>${esc(o.who.toLowerCase())}</b> ${o.have}/${o.count} ${esc(o.what)} <em>by ${o.due} · $${o.pay}</em></span></div>`).join("");
+  if (html !== ordersKey) { ordersKey = html; el.innerHTML = html; }
+}
+
 function toggleJournal(on) {
   journalOpen = on === undefined ? !journalOpen : on;
+  if (journalOpen && bagOpen) toggleBag(false);
   $("journal").hidden = !journalOpen;
   if (journalOpen && lastU) drawJournal(lastU);
 }
@@ -351,6 +460,13 @@ function draw(u) {
 
   lastU = u;
   if (journalOpen) drawJournal(u);
+  if (bagOpen) drawBag(u);
+  const playing = u.mode === "play" && !d;
+  drawHand(u, playing && !reel && u.charge === undefined && !u.build);
+  drawOrders(u, u.mode === "play");
+  show("toast", !!u.toast && u.mode === "play");
+  if (u.toast && $("toast").textContent !== u.toast) $("toast").textContent = u.toast;
+  if (u.mode !== "play" && bagOpen) toggleBag(false);
 
   const sheet = $("sheet");
   let html = "";
@@ -454,7 +570,7 @@ document.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse") return;
   if (!touch) setTouch(true);
   wakeAudio();
-  if (!ready || e.target.closest("button, #pad, #rulesbox, #journal, #fr, #hl, .panel")) return;
+  if (!ready || e.target.closest("button, #pad, #rulesbox, #journal, #bagp, #fr, #hl, .panel")) return;
   e.preventDefault();
   const u = lastU;
   const free = u && u.mode === "play" && !u.dialog;
@@ -548,8 +664,28 @@ function audible() {
   for (const c of window.__btAudio || []) { (on ? c.resume() : c.suspend()).catch(() => {}); }
 }
 $("jbtn").addEventListener("click", () => { toggleJournal(); canvas.focus(); });
+$("bagbtn").addEventListener("click", () => { toggleBag(); canvas.focus(); });
+$("inv").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); wakeAudio(); toggleBag(); });
+$("hand").addEventListener("pointerdown", (e) => {
+  e.preventDefault(); e.stopPropagation();
+  canvas.focus();
+  wakeAudio();
+  const sl = e.target.closest("[data-slot]");
+  if (sl && ready) bt_slot(+sl.dataset.slot);
+});
+$("bagp").addEventListener("pointerdown", (e) => {
+  e.preventDefault(); e.stopPropagation();
+  const r = e.target.closest("[data-sp]");
+  if (r && ready) bt_pick(r.dataset.seed === "1", +r.dataset.sp);
+  toggleBag(false);
+  canvas.focus();
+});
 $("journal").addEventListener("pointerdown", (e) => { e.stopPropagation(); toggleJournal(false); });
-window.addEventListener("keydown", (e) => { if (e.key === "j" || e.key === "J") toggleJournal(); else if (e.key === "Escape") toggleJournal(false); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "j" || e.key === "J") toggleJournal();
+  else if (e.key === "i" || e.key === "I" || e.key === "Tab") { e.preventDefault(); if (lastU && lastU.mode === "play") toggleBag(); }
+  else if (e.key === "Escape") { toggleJournal(false); toggleBag(false); }
+});
 $("sound").addEventListener("click", () => { sound = !sound; bt_sound(sound); audible(); $("sound").textContent = sound ? "sound on" : "sound off"; canvas.focus(); });
 
 // Motion: the player's own switch, or the system's reduce-motion setting until they choose.
@@ -573,7 +709,7 @@ $("rules").addEventListener("click", () => {
 });
 $("rulesbox").addEventListener("click", () => { $("rulesbox").hidden = true; canvas.focus(); });
 
-init("./bt-3be7870e9b23.wasm").then(() => {
+init("./bt-94f7bceba1e3.wasm").then(() => {
   ready = true;
   bt_touch(touch);
   bt_motion(calm);
