@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom &amp; Tide</title>
+<meta name="claude:search" content="Bloom & Tide is a small cozy pixel game: you play Kip, a fisherman's son who fishes for Dad's stall, befriends flower creatures in a wild meadow and opens a flower stall to save the family business. It is a pastel isometric pixel-art life sim, like a tiny farming or shop-keeping game, played with keys or taps.">
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; --ink: #1c1b19; --muted: #8b877f; --faint: #b3afa7; --signal: #ffd60a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #fff; color: var(--ink); overflow: hidden;
+  font: 13px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+#shell { position: fixed; inset: 0; display: grid; place-items: center; }
+#col { display: flex; flex-direction: column; gap: 6px; }
+header, footer { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 22px; }
+#money { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+#stage { position: relative; }
+#euc-canvas { display: block; outline: none; image-rendering: pixelated; touch-action: none; }
+.panel { position: absolute; background: #fff; border: 1px solid var(--ink); }
+[hidden] { display: none !important; }
+#inv { top: 8px; right: 8px; display: flex; gap: 4px; padding: 5px; }
+.slot { width: 22px; height: 22px; border: 1px solid var(--faint); position: relative; }
+.slot canvas { position: absolute; left: 2px; top: 2px; image-rendering: pixelated; }
+.slot b { position: absolute; right: -1px; bottom: -3px; font-size: 10px; font-weight: 400; color: var(--muted); }
+#dialog { left: 4%; right: 4%; bottom: 10px; padding: 10px 12px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+#portrait { border: 1px solid var(--ink); image-rendering: pixelated; flex: none; }
+#dname { font-weight: 700; }
+#dtext { margin-top: 2px; padding-bottom: 12px; }
+#dtap { position: absolute; right: 10px; bottom: 6px; }
+#reel { left: 50%; transform: translateX(-50%); bottom: 10px; padding: 8px 10px; width: min(78%, 420px); cursor: pointer; }
+#track { position: relative; height: 12px; border: 1px solid var(--ink); margin: 6px 0; }
+#zone { position: absolute; top: 0; bottom: 0; background: var(--signal); }
+#needle { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.pips { display: flex; justify-content: space-between; align-items: center; }
+.pips span { display: inline-block; width: 6px; height: 6px; margin-right: 4px; background: var(--faint); }
+.pips span.on { background: var(--ink); }
+.pips em { font-style: normal; color: var(--muted); margin-right: 6px; }
+#sheet { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 18px; min-width: 260px; max-width: 90%; cursor: pointer; }
+#sheet h1 { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+#sheet .row { display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
+#sheet .row i { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
+#sheet p { margin: 8px 0 0; }
+#rulesbox { position: fixed; inset: 0; background: rgba(255,255,255,.72); display: grid; place-items: center; z-index: 5; }
+#rulesbox .panel { position: static; padding: 14px 18px; max-width: 420px; }
+#rulesbox h1 { font-size: 13px; margin: 0 0 6px; }
+#rulesbox p { margin: 0 0 8px; }
+#charge { left: 50%; transform: translateX(-50%); bottom: 10px; padding: 5px 8px; width: 150px; }
+#charge div { height: 6px; border: 1px solid var(--ink); margin-top: 3px; position: relative; }
+#charge i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--signal); }
+#build { left: 50%; transform: translateX(-50%); bottom: 10px; padding: 5px 6px; display: flex; gap: 4px; }
+#build span { padding: 2px 6px; border: 1px solid var(--faint); white-space: nowrap; }
+#build span.on { border-color: var(--ink); }
+#build span em { font-style: normal; color: var(--muted); margin-left: 4px; }
+#build span.poor em { color: var(--faint); }
+#journal { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 16px; width: 330px; max-width: 94%; max-height: 92%; overflow: auto; cursor: pointer; z-index: 3; }
+#journal h1 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+#journal h2 { font-size: 13px; font-weight: 400; color: var(--muted); margin: 8px 0 2px; }
+#journal .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+#journal .row { display: flex; gap: 6px; }
+#journal .row i { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
+#journal .no { color: var(--faint); }
+#journal p { margin: 4px 0 0; }
+#loading { position: absolute; inset: 0; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div id="shell"><div id="col">
+  <header>
+    <div><span id="money">$0</span> <span id="ctx" class="muted">loading</span></div>
+    <div><button id="rules" type="button">rules ▾</button></div>
+  </header>
+  <div id="stage">
+    <canvas id="euc-canvas" tabindex="0" width="360" height="280"></canvas>
+    <div id="loading" class="muted">loading bloom &amp; tide…</div>
+    <div id="inv" class="panel" hidden></div>
+    <div id="reel" class="panel" hidden>
+      <div id="rmsg"></div>
+      <div id="track"><div id="zone"></div><div id="needle"></div></div>
+      <div class="pips"><div id="hits"></div><div id="misses"></div></div>
+    </div>
+    <div id="dialog" class="panel" hidden>
+      <canvas id="portrait" width="11" height="11"></canvas>
+      <div><div id="dname"></div><div id="dtext"></div></div>
+      <span id="dtap" class="muted">tap ▸</span>
+    </div>
+    <div id="charge" class="panel" hidden><span class="muted">cast</span><div><i></i></div></div>
+    <div id="build" class="panel" hidden></div>
+    <div id="sheet" class="panel" hidden></div>
+    <div id="journal" class="panel" hidden></div>
+  </div>
+  <footer>
+    <span id="status" class="muted"></span>
+    <span><button id="jbtn" type="button">journal</button> · <button id="sound" type="button">sound on</button></span>
+  </footer>
+</div></div>
+<div id="rulesbox" hidden><div class="panel">
+  <h1>how to play</h1>
+  <p>Dad's fish stall owes $400 in lease money by day 7. Help him save it.</p>
+  <p>walk with wasd or the arrow keys. e or space uses what's in front of you. on a phone, tap where to go.</p>
+  <p>your rod does it all. hold the right mouse button to wind up a cast and let go to throw it at the cursor: the longer you hold, the further it goes. cast into water to fish (click when the needle is in the yellow), or onto a seed pod or crate to reel it in. left click swings the rod, which cuts weeds.</p>
+  <p>there are three places. home has your cottage and a field: plant seeds anywhere in it, and press b to build paths, fences, flower boxes, benches, lamps and Florble houses. press j for kip's journal. the road north of home leads to town, where Dad's fish shop and the empty shop next door are. walk in to sell. each shop can be upgraded at its counter. from day 2, Mum left a little tin somewhere in the wood each day: find all five.</p>
+  <p>the forest, west of town, grows a new way every morning. find wild flowers, chests and shy Florbles there. pat a Florble until it trusts you, and it moves to your field to plant and share blooms.</p>
+  <p class="muted">tap to close</p>
+</div></div>
+<script>
+// Keep hold of every audio context the game opens, so the page can pause sound itself when the
+// tab is hidden or closed (the engine has no pause-on-hide yet).
+(() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  window.__btAudio = [];
+  const Wrapped = class extends AC { constructor(...a) { super(...a); window.__btAudio.push(this); } };
+  window.AudioContext = Wrapped;
+  if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+})();
+</script>
+<script type="module">
+import init, { bt_ui, bt_act, bt_tap, bt_sound, bt_pointer } from "./game.js";
+{
+const $ = (id) => document.getElementById(id);
+const canvas = $("euc-canvas");
+const W = 360, H = 280;
+
+function fit() {
+  const k = Math.max(1, Math.floor(Math.min((innerWidth - 24) / W, (innerHeight - 96) / H)));
+  canvas.style.width = W * k + "px";
+  canvas.style.height = H * k + "px";
+  $("col").style.width = W * k + "px";
+}
+addEventListener("resize", fit);
+fit();
+
+// 8x8 pixel icons, drawn x2 into the inventory slots.
+const ART = {
+  fish: ["........", "...##...", ".#####.#", "#o######", "#######.", ".#####.#", "...##...", "........"],
+  flower: ["...##...", "..####..", ".##oo##.", "..####..", "...##...", "...#..#.", "...#.##.", "...##..."],
+  seed: ["........", "..####..", ".#oo###.", ".######.", ".######.", "..####..", "...##...", "........"],
+};
+function icon(kind, colour) {
+  const c = document.createElement("canvas");
+  c.width = 8; c.height = 8; c.style.width = "16px"; c.style.height = "16px";
+  const g = c.getContext("2d");
+  ART[kind].forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === ".") return;
+    g.fillStyle = kind === "seed" ? (ch === "o" ? colour : "#b08a64")
+      : ch === "o" ? (kind === "fish" ? "#1c1b19" : "#fffae8") : (kind === "flower" && y > 4 ? "#7fa06a" : colour);
+    g.fillRect(x, y, 1, 1);
+  }));
+  return c;
+}
+
+// A portrait at x4: a head (no face, as the style asks) or a Florble with its two ink eyes.
+function portrait(kind, colour) {
+  const p = $("portrait"), g = p.getContext("2d");
+  p.style.width = p.style.height = "44px";
+  g.fillStyle = "#eef3e6"; g.fillRect(0, 0, 11, 11);
+  const disc = (cx, cy, r, col) => { g.fillStyle = col; for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) g.fillRect(x, y, 1, 1); };
+  if (kind === "ball") {
+    disc(5, 6.5, 4, colour); disc(5, 2.5, 2.2, colour);
+    g.fillStyle = "#1c1b19"; g.fillRect(4, 6, 1, 1); g.fillRect(6, 6, 1, 1);
+  } else if (kind) {
+    disc(5, 12, 5, colour); disc(5, 5, 3.2, "#f2d2b8");
+    disc(5, 3.6, 3, kind === "dad" ? "#b8b2ac" : "#c49a74");
+    if (kind === "dad") { g.fillStyle = "#f1dda0"; g.fillRect(1, 2, 9, 1); }
+  }
+  p.hidden = !kind;
+}
+
+let last = "", sound = true, journalOpen = false, lastU = null;
+function drawJournal(u) {
+  const j = u.journal;
+  if (!j) return;
+  const nf = j.fish.filter((f) => f[2]).length, nb = j.florbles.filter((b) => b[2]).length;
+  const fish = j.fish.map(([n, p, got]) => got ? `<div class="row"><span>${esc(n)}</span><i></i><span>$${p}</span></div>` : `<div class="row no"><span>???</span><i></i><span>$${p}</span></div>`).join("");
+  const flo = j.florbles.map(([n, met, friend]) => `<div class="row${met ? "" : " no"}"><span>${met ? esc(n) : "???"}</span><i></i><span>${friend ? "friend" : met ? "shy" : ""}</span></div>`).join("");
+  const notes = j.notes.length ? j.notes.map((t) => `<p>"${esc(t)}"</p>`).join("") : `<p class="no">none yet. look for a little tin in the wood.</p>`;
+  const html = `<h1>kip's journal</h1><div class="cols"><div><h2>fish ${nf}/${j.fish.length}</h2>${fish}</div><div><h2>florbles ${nb}/${j.florbles.length}</h2>${flo}</div></div><h2>mum's notes ${j.notes.length}/5</h2>${notes}<p class="no">j or tap to close</p>`;
+  if ($("journal").innerHTML !== html) $("journal").innerHTML = html;
+}
+function toggleJournal(on) {
+  journalOpen = on === undefined ? !journalOpen : on;
+  $("journal").hidden = !journalOpen;
+  if (journalOpen && lastU) drawJournal(lastU);
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function draw(u) {
+  $("loading").hidden = true;
+  $("money").textContent = "$" + u.money;
+  $("ctx").textContent = u.mode === "title" ? "a cozy seaside week" : `${u.place} · day ${u.day} · ${u.clock} · lease $${u.lease} due day ${u.leaseDay}` + (u.notes ? ` · mum's notes ${u.notes}/5` : "");
+  $("charge").hidden = u.charge === undefined;
+  if (u.charge !== undefined) $("charge").querySelector("i").style.width = u.charge * 100 + "%";
+  $("build").hidden = !u.build;
+  if (u.build) $("build").innerHTML = u.build.items.map((b, i) => `<span class="${i === u.build.sel ? "on" : ""}${b.price > u.money ? " poor" : ""}">${esc(b.name.toLowerCase())}<em>$${b.price}</em></span>`).join("");
+  $("status").textContent = u.status;
+
+  const inv = $("inv");
+  const showInv = u.mode !== "title" && u.items.length > 0;
+  inv.hidden = !showInv;
+  if (showInv) {
+    inv.replaceChildren(...u.items.slice(0, 8).map((it) => {
+      const s = document.createElement("div");
+      s.className = "slot"; s.title = it.name;
+      s.append(icon(it.kind, it.c));
+      const n = document.createElement("b"); n.textContent = it.n; s.append(n);
+      return s;
+    }));
+  }
+
+  const d = u.dialog;
+  $("dialog").hidden = !d;
+  if (d) {
+    $("dname").textContent = d.name;
+    $("dname").hidden = !d.name;
+    $("dtext").textContent = d.text;
+    $("dtext").className = d.name ? "" : "muted";
+    portrait(d.portrait, d.c);
+  }
+
+  const f = u.fishing;
+  const reel = !d && f && f.phase !== "landed" && f.phase !== "lost";
+  $("reel").hidden = !reel;
+  if (reel) {
+    $("rmsg").textContent = { casting: "casting…", waiting: "wait for a bite…", bite: "a bite! tap now", reeling: "tap when the needle is in the yellow" }[f.phase];
+    $("track").style.visibility = f.phase === "reeling" ? "visible" : "hidden";
+    $("zone").style.left = (f.zone - f.half) * 100 + "%";
+    $("zone").style.width = f.half * 200 + "%";
+    $("zone").style.background = f.flash ? "#fff" : "";
+    $("needle").style.left = `calc(${f.needle * 100}% - 1px)`;
+    $("hits").innerHTML = "<em>pulls</em>" + Array.from({ length: f.pulls }, (_, i) => `<span class="${i < f.hits ? "on" : ""}"></span>`).join("");
+    $("misses").innerHTML = "<em>slips</em>" + Array.from({ length: 3 }, (_, i) => `<span class="${i < f.misses ? "on" : ""}"></span>`).join("");
+  }
+
+  lastU = u;
+  if (journalOpen) drawJournal(u);
+
+  const sheet = $("sheet");
+  let html = "";
+  if (u.mode === "title") {
+    html = `<h1>bloom &amp; tide</h1><div class="muted">a cozy seaside week</div><p>tap to start ▸</p>`;
+  } else if (u.summary) {
+    const s = u.summary;
+    html = `<h1>end of day ${s.day}</h1>` + s.rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><i></i><span>${esc(b)}</span></div>`).join("") +
+      `<p class="muted">${esc(s.note)}</p>` + (s.warn ? `<p>${esc(s.warn)}</p>` : "") + (s.ready ? `<p>sleep ▸</p>` : "");
+  } else if (u.ending) {
+    html = `<h1>${esc(u.ending.title)}</h1><div>${esc(u.ending.sub)}</div><p class="muted">tap to play the week again</p>`;
+  }
+  sheet.hidden = !html;
+  if (html) sheet.innerHTML = html;
+}
+
+function loop() {
+  try {
+    const s = bt_ui();
+    if (s && s !== last) { last = s; draw(JSON.parse(s)); }
+  } catch (e) { /* the game isn't running yet */ }
+  requestAnimationFrame(loop);
+}
+
+// Touch: a tap walks Kip there and does what's there. Mouse: hold right to wind up a cast at the
+// cursor, left click to swing the rod (or to use what's right beside Kip).
+const at = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+let charging = false;
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.focus();
+  const [x, y] = at(e);
+  if (e.pointerType !== "mouse") bt_tap(x, y);
+  else if (e.button === 2) { charging = true; bt_pointer(0, x, y); }
+  else if (e.button === 0) bt_pointer(2, x, y);
+  e.preventDefault();
+});
+addEventListener("pointerup", (e) => {
+  if (charging && e.button === 2) { charging = false; const [x, y] = at(e); bt_pointer(1, x, y); }
+});
+for (const id of ["dialog", "reel", "sheet"]) $(id).addEventListener("pointerdown", (e) => { canvas.focus(); bt_act(); e.preventDefault(); });
+function audible() {
+  const on = sound && document.visibilityState === "visible";
+  for (const c of window.__btAudio || []) { (on ? c.resume() : c.suspend()).catch(() => {}); }
+}
+$("jbtn").addEventListener("click", () => { toggleJournal(); canvas.focus(); });
+$("journal").addEventListener("pointerdown", (e) => { e.stopPropagation(); toggleJournal(false); });
+window.addEventListener("keydown", (e) => { if (e.key === "j" || e.key === "J") toggleJournal(); else if (e.key === "Escape") toggleJournal(false); });
+$("sound").addEventListener("click", () => { sound = !sound; bt_sound(sound); audible(); $("sound").textContent = sound ? "sound on" : "sound off"; canvas.focus(); });
+document.addEventListener("visibilitychange", audible);
+addEventListener("pagehide", () => { for (const c of window.__btAudio || []) c.close().catch(() => {}); });
+addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+$("rules").addEventListener("click", () => { $("rulesbox").hidden = false; });
+$("rulesbox").addEventListener("click", () => { $("rulesbox").hidden = true; canvas.focus(); });
+
+init("./bt-378ca0183af7.wasm").then(() => { canvas.focus(); requestAnimationFrame(loop); }).catch((err) => {
+  $("loading").textContent = "the game could not start: " + err;
+  console.error(err);
+});
+}
+</script>
+</body>
+</html>
