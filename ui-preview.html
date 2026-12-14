@@ -95,6 +95,7 @@ canvas.px, img.px { image-rendering: pixelated; }
 #journal { cursor: pointer; }
 #journal h1, #bagp h1 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
 #journal h2, #bagp h2 { font-size: 13px; font-weight: 400; color: var(--muted); margin: 8px 0 2px; }
+#journal h3 { font-size: 11px; font-weight: 400; color: var(--faint); margin: 6px 0 1px; text-transform: lowercase; }
 #journal .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 #journal .row, #bagp .row { display: flex; gap: 6px; align-items: center; }
 #journal .row i, #bagp .row i { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
@@ -266,7 +267,7 @@ body.narrow #orders .o span em { display: none; }
 <script type="module">
 import init, { bt_ui, bt_act, bt_sound, bt_music, bt_pause, bt_quit, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./preview.js";
 {
-const WASM = "./bt-1705456590d4.wasm";
+const WASM = "./bt-ddf412945659.wasm";
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
 const W = 360, H = 280, MAXW = 640, MAXH = 400, LOGO_W = 90, LOGO_H = 22;
@@ -368,12 +369,16 @@ function drawJournal(u) {
   const j = u.journal;
   if (!j) return;
   const nf = j.fish.filter((f) => f[2]).length, nb = j.florbles.filter((b) => b[2]).length;
-  const fish = j.fish.map(([n, p, got, cm, gold]) => got ? `<div class="row"><span>${gold ? "★ " : ""}${esc(n)}</span><i></i><span>${cm ? cm + " cm · " : ""}$${p}</span></div>` : `<div class="row no"><span>???</span><i></i><span>$${p}</span></div>`).join("");
+  // Grouped by where they bite; one you haven't caught shows only when it bites.
+  const spots = [];
+  for (const f of j.fish) { const w = f[5] || ""; if (!spots.includes(w)) spots.push(w); }
+  const fishRow = ([n, p, got, cm, gold, , when]) => got ? `<div class="row"><span>${gold ? "★ " : ""}${esc(n)}</span><i></i><span>${cm ? cm + " cm · " : ""}$${p}</span></div>` : `<div class="row no"><span>???${when ? " · " + esc(when) : ""}</span><i></i><span>$${p}</span></div>`;
+  const fish = spots.map((w) => { const here = j.fish.filter((f) => (f[5] || "") === w); return `<h3>${esc(w)} ${here.filter((f) => f[2]).length}/${here.length}</h3>` + here.map(fishRow).join(""); }).join("");
   const flo = j.florbles.map(([n, met, friend, , home]) => `<div class="row${met ? "" : " no"}"><span>${met ? esc(n) : "???"}</span><i></i><span>${home ? "at home" : friend ? "waiting in the wood" : met ? "shy" : ""}</span></div>`).join("");
   const loves = j.florbles.filter((b) => b[1]).map(([n, , , love]) => `<div class="row${love ? "" : " no"}"><span>${esc(n)}</span><i></i><span>${love ? "loves " + esc(love) : "pat it to find out"}</span></div>`).join("") || `<p class="no">meet a Florble in the wood first.</p>`;
   const nk = j.keeps.filter((k) => k[2]).length;
   const keeps = j.keeps.map(([n, hint, got]) => got ? `<div class="row"><span>${esc(n)}</span></div>` : `<div class="row no"><span>??? <em>${esc(hint)}</em></span></div>`).join("");
-  const folk = j.folk.map(([n, role, fond, gifted, best, loves, bday]) => `<div class="row"><span>${esc(n)} <span class="no">${esc(role)}${loves ? ` · loves ${esc(loves)}` : ""} · birthday day ${bday}</span></span><i></i><span class="hearts">${"♥".repeat(fond)}<span class="no">${"♡".repeat(Math.max(0, 9 - fond))}</span>${best ? " ★" : gifted ? " ✿" : ""}</span></div>`).join("");
+  const folk = j.folk.map(([n, role, fond, gifted, best, loves, bday]) => `<div class="row"><span>${esc(n)} <span class="no">${esc(role)}${loves ? ` · loves ${esc(loves)}` : ""}${bday ? ` · birthday day ${bday}` : ""}</span></span><i></i><span class="hearts">${"♥".repeat(fond)}<span class="no">${"♡".repeat(Math.max(0, 9 - fond))}</span>${best ? " ★" : gifted ? " ✿" : ""}</span></div>`).join("");
   const miles = j.miles.map(([what, reward, done]) => `<div class="row${done ? "" : " no"}"><span>${done ? "✓" : "○"} ${esc(what)}: ${esc(reward)}</span></div>`).join("");
   const notes = j.notes.length ? j.notes.map((t) => `<p>"${esc(t)}"</p>`).join("") : `<p class="no">none yet. look for a little tin in the wood.</p>`;
   const html = `<h1>kip's journal</h1><div class="cols"><div><h2>fish ${nf}/${j.fish.length}</h2>${fish}</div><div><h2>florbles ${nb}/${j.florbles.length}</h2>${flo}<p class="muted">homes in your field: ${(j.yard || [0, 1])[0]} of ${(j.yard || [0, 1])[1]} filled. each florble house adds 2.</p><p class="muted">★ golden one caught · cm is your record</p></div></div>` +
