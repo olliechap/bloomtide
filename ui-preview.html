@@ -87,6 +87,7 @@ canvas.px, img.px { image-rendering: pixelated; }
 #charge i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--signal); }
 #build { left: 50%; transform: translateX(-50%); bottom: 10px; padding: 5px 6px; display: flex; gap: 4px; }
 #build span { padding: 2px 6px; border: 1px solid var(--faint); white-space: nowrap; }
+#build > b { align-self: center; padding: 0 4px; color: var(--muted); font-weight: normal; white-space: nowrap; }
 #build span.on { border-color: var(--ink); }
 #build span em { font-style: normal; color: var(--muted); margin-left: 4px; }
 #build span.poor em { color: var(--faint); }
@@ -245,7 +246,7 @@ body.narrow #orders .o span em { display: none; }
   <p>townsfolk wait in the square with orders: bring what they ask before it's due for good pay, and after three orders they'll give you something special. every Florble has a favourite flower: hold it out to win one over in a single go, or to make a friend bloom more. the wood gets rarer the further west you go, with gold chests and keepsakes, and once you've made a friend, fairy rings take you home in a step.</p>
   <p class="thumbs">put your left thumb anywhere on the left of the screen to walk: push further to go faster. hold CAST to wind up a throw, steer it with the stick or by sliding off the button, and let go to throw. SWING swings the rod, which cuts weeds. USE uses what's in front of you. at home BUILD opens the building picker. you can also tap a person, a stall or a thing to go and use it. the three slots at the bottom pick what kip holds: the rod, seeds or a flower to give. CAST shows while the rod is in hand. tap a slot again to switch. tap the bag at the top right to see everything you carry.</p>
   <p>cast into water to fish (tap when the needle is in the yellow), or onto a seed pod or crate to reel it in. each season brings its own fish and its own flowers in bloom.</p>
-  <p>there are three places. home has your cottage and a field: plant seeds anywhere in it and build paths, fences, flower boxes, benches, lamps and Florble houses. the road north of home leads to town, where Dad's fish shop and your flower shop are. walk in to sell, and upgrade each shop at its counter. the last day of each season is market day, with more shoppers.</p>
+  <p>there are three places. home has your cottage and a field: plant seeds anywhere in it and build paths, fences, flower boxes, benches, lamps and Florble houses (each one is a home for two more Florble friends). the wardrobe in the cottage sells clothes and hats for kip. the road north of home leads to town, where Dad's fish shop and your flower shop are. walk in to sell, and upgrade each shop at its counter. the last day of each season is market day, with more shoppers.</p>
   <p>the forest, west of town, grows a new way every morning. find wild flowers, chests, Mum's little tins and shy Florbles there. pat a Florble until it trusts you, and it moves to your field to plant and share blooms.</p>
   <p class="muted">the game saves each morning in this browser. tap or esc to close</p>
 </div></div>
@@ -265,7 +266,7 @@ body.narrow #orders .o span em { display: none; }
 <script type="module">
 import init, { bt_ui, bt_act, bt_sound, bt_music, bt_pause, bt_quit, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./preview.js";
 {
-const WASM = "./bt-44922e2f8afc.wasm";
+const WASM = "./bt-16f2eaf7ec79.wasm";
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
 const W = 360, H = 280, MAXW = 640, MAXH = 400, LOGO_W = 90, LOGO_H = 22;
@@ -495,7 +496,7 @@ function draw(u) {
   $("charge").hidden = u.charge === undefined;
   if (u.charge !== undefined) $("charge").querySelector("i").style.width = u.charge * 100 + "%";
   $("build").hidden = !u.build;
-  if (u.build) $("build").innerHTML = u.build.items.map((b, i) => `<span class="${i === u.build.sel ? "on" : ""}${b.price > u.money ? " poor" : ""}">${esc(b.name.toLowerCase())}${b.note ? ` <small>${esc(b.note)}</small>` : ""}<em>$${b.price}</em></span>`).join("");
+  if (u.build) $("build").innerHTML = (u.build.title ? `<b>${esc(u.build.title)}</b>` : "") + u.build.items.map((b, i) => `<span class="${i === u.build.sel ? "on" : ""}${b.price > u.money ? " poor" : ""}">${esc(b.name.toLowerCase())}${b.note ? ` <small>${esc(b.note)}</small>` : ""}${b.owned ? "" : `<em>$${b.price}</em>`}</span>`).join("");
 
   const d = u.dialog;
   $("dialog").hidden = !d;
