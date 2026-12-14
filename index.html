@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Bloom &amp; Tide</title>
-<meta name="claude:search" content="Bloom & Tide is a small cozy pixel game: you play Kip, a fisherman's son who fishes for Dad's stall, befriends flower creatures in a wild forest and opens a flower stall to keep the family business going through a year of seasons. It is a pastel isometric pixel-art life sim, like a tiny farming or shop-keeping game, played with keys and mouse or touch.">
+<title>Bloomtide</title>
+<meta name="claude:search" content="Bloomtide is a small cozy pixel game: you play Kip, a fisherman's son who fishes for Dad's stall, befriends flower creatures in a wild forest and opens a flower shop, over one year in a seaside town.">
 <link rel="icon" href="data:,">
 <style>
 :root { color-scheme: light; --ink: #1c1b19; --muted: #8b877f; --faint: #b3afa7; --signal: #ffd60a;
@@ -17,20 +17,50 @@ html, body { margin: 0; height: 100%; background: #fff; color: var(--ink); overf
   font: 13px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
-#shell { position: fixed; inset: 0; display: grid; place-items: center; }
-#col { display: flex; flex-direction: column; gap: 6px; }
-header, footer { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 22px; }
-#money { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
-#stage { position: relative; }
-#euc-canvas { display: block; outline: none; image-rendering: pixelated; touch-action: none; }
-.panel { position: absolute; background: #fff; border: 1px solid var(--ink); }
 [hidden] { display: none !important; }
-#inv { top: 8px; right: 8px; display: flex; gap: 4px; padding: 5px; }
-.slot { width: 22px; height: 22px; border: 1px solid var(--faint); position: relative; }
-.slot canvas { position: absolute; left: 2px; top: 2px; image-rendering: pixelated; }
-.slot b { position: absolute; right: -1px; bottom: -3px; font-size: 10px; font-weight: 400; color: var(--muted); }
-#dialog { left: 4%; right: 4%; bottom: 10px; padding: 10px 12px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.panel { position: absolute; background: #fff; border: 1px solid var(--ink); }
+canvas.px, img.px { image-rendering: pixelated; }
+
+/* The world fills the window at a whole number of device pixels per game pixel; #stage is
+   the rectangle it is drawn in, and everything in it sits over the world's own corners. */
+#euc-canvas { position: fixed; left: var(--sl); top: var(--st); width: calc(100vw - var(--sl) - var(--sr));
+  height: calc(100vh - var(--st) - var(--sb)); display: block; outline: none; image-rendering: pixelated; touch-action: none; }
+#stage { position: fixed; pointer-events: none; }
+#stage > * { pointer-events: auto; }
+
+/* Top left: money, the day, the season's goal and the orders. */
+#hud { left: 8px; top: 8px; padding: 4px 8px 6px; max-width: min(48%, 320px); }
+#hud .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+#money { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#where { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#when { font-variant-numeric: tabular-nums; }
+#goal { color: var(--muted); }
+#goal b { color: var(--ink); font-weight: 400; }
+#orders { margin-top: 4px; padding-top: 3px; border-top: 1px solid var(--faint); }
+#orders .o { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+#orders .o span { overflow: hidden; text-overflow: ellipsis; }
+#orders .o i { display: inline-block; width: 7px; height: 7px; border: 1px solid var(--ink); flex: none; }
+#orders .o.ready b { font-weight: 600; }
+#orders .o.late em { color: var(--ink); }
+#orders em { font-style: normal; color: var(--muted); }
+#status2 { display: none; margin-top: 4px; color: var(--muted); }
+
+/* Top right: bag, journal and pause, and what Kip carries. */
+#tr { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+#tr .btns { display: flex; gap: 4px; }
+.ib { width: 30px; height: 30px; background: #fff; border: 1px solid var(--ink); display: grid; place-items: center; position: relative; }
+.ib:hover { background: #faf6e2; }
+.ib u { position: absolute; left: 2px; top: -1px; font-size: 9px; text-decoration: none; color: var(--faint); }
+#carry { position: static; padding: 2px 6px; display: flex; gap: 8px; cursor: pointer; font-variant-numeric: tabular-nums; }
+#carry span { display: flex; align-items: center; gap: 3px; }
+#carry .full { font-weight: 600; }
+
+/* Bottom left: the status line. */
+#status { position: absolute; left: 8px; bottom: 8px; padding: 1px 7px; background: #fff; border: 1px solid var(--faint);
+  color: var(--muted); pointer-events: none; max-width: 42%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#dialog { left: 4%; right: 4%; bottom: 10px; padding: 10px 12px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; z-index: 2; }
 #portrait { border: 1px solid var(--ink); image-rendering: pixelated; flex: none; }
 #dname { font-weight: 700; }
 #dtext { margin-top: 2px; padding-bottom: 12px; }
@@ -43,16 +73,11 @@ header, footer { display: flex; justify-content: space-between; align-items: bas
 .pips span { display: inline-block; width: 6px; height: 6px; margin-right: 4px; background: var(--faint); }
 .pips span.on { background: var(--ink); }
 .pips em { font-style: normal; color: var(--muted); margin-right: 6px; }
-#sheet { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 18px; min-width: 260px; max-width: 90%; cursor: pointer; }
+#sheet { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 18px; min-width: 260px; max-width: 90%; cursor: pointer; z-index: 3; }
 #sheet h1 { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
 #sheet .row { display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
 #sheet .row i { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
 #sheet p { margin: 8px 0 0; }
-#sheet .new { border: 1px solid var(--faint); padding: 3px 8px; margin-top: 10px; color: var(--muted); }
-#rulesbox { position: fixed; inset: 0; background: rgba(255,255,255,.72); display: grid; place-items: center; z-index: 5; }
-#rulesbox .panel { position: static; padding: 14px 18px; max-width: 440px; max-height: 92vh; overflow: auto; }
-#rulesbox h1 { font-size: 13px; margin: 0 0 6px; }
-#rulesbox p { margin: 0 0 8px; }
 #charge { left: 50%; transform: translateX(-50%); bottom: 10px; padding: 5px 8px; width: 150px; }
 #charge div { height: 6px; border: 1px solid var(--ink); margin-top: 3px; position: relative; }
 #charge i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--signal); }
@@ -61,133 +86,162 @@ header, footer { display: flex; justify-content: space-between; align-items: bas
 #build span.on { border-color: var(--ink); }
 #build span em { font-style: normal; color: var(--muted); margin-left: 4px; }
 #build span.poor em { color: var(--faint); }
-#journal { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 16px; width: 330px; max-width: 94%; max-height: 92%; overflow: auto; cursor: pointer; z-index: 3; }
-#journal h1 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
-#journal h2 { font-size: 13px; font-weight: 400; color: var(--muted); margin: 8px 0 2px; }
+#journal, #bagp { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 16px; width: 340px; max-width: 94%; max-height: 92%; overflow: auto; z-index: 8; }
+#journal { cursor: pointer; }
+#journal h1, #bagp h1 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+#journal h2, #bagp h2 { font-size: 13px; font-weight: 400; color: var(--muted); margin: 8px 0 2px; }
 #journal .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-#journal .row { display: flex; gap: 6px; }
-#journal .row i { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
-#journal .no { color: var(--faint); }
+#journal .row, #bagp .row { display: flex; gap: 6px; align-items: center; }
+#journal .row i, #bagp .row i { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
+#journal .no, #bagp .no { color: var(--faint); }
 #journal p { margin: 4px 0 0; }
-#loading { position: absolute; inset: 0; display: grid; place-items: center; }
-#inv { cursor: pointer; }
-#hand { left: 8px; bottom: 8px; padding: 4px 5px; display: flex; flex-direction: column; gap: 3px; }
+#journal .hearts { letter-spacing: 1px; }
+#bagp .row canvas { flex: none; image-rendering: pixelated; }
+#bagp button.row { width: 100%; text-align: left; padding: 1px 0; }
+#bagp button.row:hover span:first-of-type, #bagp button.row.on span:first-of-type { text-decoration: underline; }
+#bagp p { margin: 6px 0 0; }
+#hand { left: 50%; transform: translateX(-50%); bottom: 8px; padding: 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 #hand .row { display: flex; gap: 4px; }
 #hand .slot { cursor: pointer; }
 #hand .slot.on { border-color: var(--ink); outline: 1px solid var(--ink); }
 #hand .slot.off canvas { opacity: .35; }
 #hand .slot u { position: absolute; left: 1px; top: -1px; font-size: 9px; text-decoration: none; color: var(--faint); }
-#hand .what { font-size: 11px; color: var(--muted); white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
-#orders { left: 8px; top: 8px; padding: 4px 7px; max-width: 58%; }
-#orders .o { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
-#orders .o span { overflow: hidden; text-overflow: ellipsis; }
-#orders .o i { display: inline-block; width: 7px; height: 7px; border: 1px solid var(--ink); flex: none; }
-#orders .o.ready b { font-weight: 600; }
-#orders .o.late em { color: var(--ink); }
-#orders em { font-style: normal; color: var(--muted); }
-#toast { left: 50%; top: 8px; transform: translateX(-50%); padding: 4px 10px; font-weight: 600; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+#hand .what { font-size: 11px; color: var(--muted); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.slot { width: 22px; height: 22px; border: 1px solid var(--faint); position: relative; }
+.slot canvas { position: absolute; left: 2px; top: 2px; image-rendering: pixelated; }
+.slot b { position: absolute; right: -1px; bottom: -3px; font-size: 10px; font-weight: 400; color: var(--muted); }
+#toast { left: 50%; top: 8px; transform: translateX(-50%); padding: 4px 10px; font-weight: 600; white-space: nowrap; max-width: 60%; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
 #toast::before { content: "✿ "; color: #e8b84a; }
-#bagp { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 16px; width: 330px; max-width: 94%; max-height: 92%; overflow: auto; z-index: 3; }
-#bagp h1 { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
-#bagp h2 { font-size: 13px; font-weight: 400; color: var(--muted); margin: 8px 0 2px; }
-#bagp .row { display: flex; gap: 6px; align-items: center; }
-#bagp .row canvas { flex: none; image-rendering: pixelated; }
-#bagp .row i { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-4px); }
-#bagp button.row { width: 100%; text-align: left; padding: 1px 0; }
-#bagp button.row:hover span:first-of-type, #bagp button.row.on span:first-of-type { text-decoration: underline; }
-#bagp .no { color: var(--faint); }
-#bagp p { margin: 6px 0 0; }
-#journal .hearts { letter-spacing: 1px; }
-#fr { display: flex; gap: 10px; }
-#fr .sep { color: var(--faint); }
 
-/* Phones and tablets: the canvas fills the screen and the engine draws the town at a whole
-   number of device pixels in its middle, with its own stick and thumb buttons over the whole
-   screen. The words sit in the side margins (or over the canvas corners when there are none). */
+/* A card for each new day, over the world for a moment. */
+#daycard { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); text-align: center; padding: 8px 20px 9px;
+  background: #fff; border: 1px solid var(--ink); pointer-events: none !important; opacity: 0; transition: opacity .5s; z-index: 2; }
+#daycard.show { opacity: 1; }
+#daycard b { display: block; font-size: 16px; font-weight: 600; }
+#daycard span { color: var(--muted); }
+
+/* Menus: the title, pause and settings. Arrow keys or the mouse pick a row; the picked row
+   has an ink border and a yellow marker. */
+.veil { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; }
+#pause { background: rgba(255,255,255,.62); }
+.card { background: #fff; border: 1px solid var(--ink); padding: 14px 18px 12px; min-width: 250px; max-width: 92vw; }
+.card h1 { font-size: 13px; font-weight: 600; margin: 0; }
+.card .sub { color: var(--muted); margin-top: 2px; }
+.menu { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
+.menu button { display: flex; justify-content: space-between; gap: 18px; text-align: left; padding: 3px 8px 3px 20px; position: relative; border: 1px solid transparent; }
+.menu button .r { color: var(--muted); }
+.menu button.on { border-color: var(--ink); }
+.menu button.on::before { content: ""; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; background: var(--signal); outline: 1px solid var(--ink); }
+.menu button.gap { margin-top: 6px; }
+.foot { margin-top: 10px; font-size: 11px; color: var(--faint); }
+#title { pointer-events: none; }
+#title .card { pointer-events: auto; text-align: center; padding: 18px 22px 12px; }
+#title .menu { width: 250px; margin: 16px auto 0; }
+#logo, #slogo { display: block; margin: 0 auto; }
+.tag { color: var(--muted); margin-top: 8px; }
+#splash { position: fixed; inset: 0; z-index: 20; background: #fff; display: grid; place-items: center; transition: opacity .5s; }
+#splash.out { opacity: 0; pointer-events: none; }
+#splash .in { text-align: center; padding: 0 16px; }
+#bar { width: 168px; height: 6px; border: 1px solid var(--ink); margin: 22px auto 0; position: relative; }
+#bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--signal); transition: width .2s; }
+#splash .err { margin: 14px auto 0; max-width: 340px; }
+#rulesbox { position: fixed; inset: 0; background: rgba(255,255,255,.72); display: grid; place-items: center; z-index: 9; }
+#rulesbox .panel { position: static; padding: 14px 18px; max-width: 460px; max-height: 92vh; overflow: auto; cursor: pointer; }
+#rulesbox h1 { font-size: 13px; margin: 0 0 6px; }
+#rulesbox p { margin: 0 0 8px; }
+
+/* Phones and tablets: bigger targets; the engine draws its own stick and thumb buttons over
+   the canvas, so nothing in the bottom corners takes a finger. */
 body.touch { font-size: 15px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 body.touch, body.touch * { touch-action: none; }
-body.touch #rulesbox .panel, body.touch #rulesbox .panel *, body.touch #journal, body.touch #journal * { touch-action: pan-y; }
-body.touch #shell, body.full #shell { display: block; }
-body.touch #col, body.full #col { display: block; }
-body.touch #stage, body.full #stage { position: fixed; pointer-events: none; }
-body.touch #stage > *, body.full #stage > * { pointer-events: auto; }
-body.touch #euc-canvas, body.full #euc-canvas { position: fixed; left: var(--sl); top: var(--st); width: calc(100vw - var(--sl) - var(--sr));
-  height: calc(100vh - var(--st) - var(--sb)); }
-body.touch header, body.touch footer, body.full header, body.full footer { display: contents; }
-body.touch #hl, body.full #hl { position: fixed; top: calc(var(--st) + 8px); left: calc(var(--sl) + 8px); width: var(--gut, 46vw);
-  background: #fff; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
-body.touch.narrow #hl, body.full.narrow #hl { border: 1px solid var(--ink); padding: 5px 7px; width: auto; max-width: 46vw; }
-body.touch #status, body.full #status { display: block; margin-top: 4px; }
-body.touch #fr, body.full #fr { position: fixed; top: calc(var(--st) + 8px); right: calc(var(--sr) + 8px); z-index: 2; flex-direction: column; align-items: flex-end; gap: 6px; }
-body.touch.narrow #fr, body.full.narrow #fr { flex-direction: row; }
-body.touch #fr .sep, body.full #fr .sep { display: none; }
-body.touch #fr button { border: 1px solid var(--ink); background: #fff; min-height: 34px; min-width: 64px; padding: 4px 8px; }
-body.touch.narrow #inv, body.full.narrow #inv { top: 52px; }
-body.touch #inv .slot { width: 26px; height: 26px; }
-body.touch #inv .slot canvas { left: 4px; top: 4px; }
-body.touch #hand, body.full #hand { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--sb) + 10px); z-index: 2; align-items: center; }
+body.touch #rulesbox .panel, body.touch #rulesbox .panel *, body.touch #journal, body.touch #journal *, body.touch #bagp, body.touch #bagp * { touch-action: pan-y; }
+body.touch .ib { width: 42px; height: 42px; }
+body.touch #status2 { display: block; }
+body.touch .ib canvas { width: 24px !important; height: 24px !important; }
+body.touch #stage > #status { display: none; }
+body.touch .menu button { padding: 9px 10px 9px 24px; }
+body.touch .menu button.on::before { left: 9px; }
+body.touch #hand { bottom: calc(10px); }
 body.touch #hand .slot { width: 44px; height: 44px; }
 body.touch #hand .slot canvas { left: 5px; top: 5px; }
-body.touch #hand .slot u { display: none; }
+body.touch #hand .slot u, body.touch .ib u { display: none; }
 body.touch #hand .slot b { font-size: 12px; right: 2px; bottom: 0; }
-body.touch #orders, body.full #orders { position: static; border: 0; padding: 0; margin-top: 4px; max-width: none; background: none; }
-body.touch.narrow #orders, body.full.narrow #orders { font-size: 13px; }
-body.touch #toast, body.full #toast { position: fixed; top: calc(var(--st) + 8px); }
-body.full #fr button { border: 1px solid var(--ink); background: #fff; padding: 2px 7px; }
-body.full:not(.touch) #status { font-size: 12px; }
 body.touch #bagp button.row { min-height: 34px; }
-
+body.narrow #hud { max-width: 56%; }
+body.narrow #orders .o span em { display: none; }
 </style>
 </head>
 <body>
-<div id="shell"><div id="col">
-  <header>
-    <div id="hl"><div><span id="money">$0</span> <span id="ctx" class="muted">loading</span></div></div>
-    <div id="hr"><button id="rules" type="button">rules ▾</button></div>
-  </header>
-  <div id="stage">
-    <canvas id="euc-canvas" tabindex="0" width="360" height="280"></canvas>
-    <div id="loading" class="muted">loading bloom &amp; tide…</div>
-    <div id="inv" class="panel" hidden></div>
-    <div id="reel" class="panel" hidden>
-      <div id="rmsg"></div>
-      <div id="track"><div id="zone"></div><div id="needle"></div></div>
-      <div class="pips"><div id="hits"></div><div id="misses"></div></div>
-    </div>
-    <div id="dialog" class="panel" hidden>
-      <canvas id="portrait" width="11" height="11"></canvas>
-      <div><div id="dname"></div><div id="dtext"></div></div>
-      <span id="dtap" class="muted">tap ▸</span>
-    </div>
-    <div id="charge" class="panel" hidden><span class="muted">cast</span><div><i></i></div></div>
-    <div id="build" class="panel" hidden></div>
-    <div id="sheet" class="panel" hidden></div>
-    <div id="journal" class="panel" hidden></div>
-    <div id="orders" class="panel" hidden></div>
-    <div id="hand" class="panel" hidden><div class="what"></div><div class="row"></div></div>
-    <div id="toast" class="panel" hidden></div>
-    <div id="bagp" class="panel" hidden></div>
+<canvas id="euc-canvas" tabindex="0" width="360" height="280"></canvas>
+<div id="stage">
+  <div id="hud" class="panel" hidden>
+    <div class="top"><span id="money">$0</span><span id="where"></span></div>
+    <div id="when"></div>
+    <div id="goal"></div>
+    <div id="orders" hidden></div>
+    <div id="status2"></div>
   </div>
-  <footer>
-    <span id="status" class="muted"></span>
-    <span id="fr"><button id="viewbtn" type="button">boxed</button><span class="sep">·</span><button id="bagbtn" type="button">bag</button><span class="sep">·</span><button id="jbtn" type="button">journal</button><span class="sep">·</span><button id="motion" type="button">motion on</button><span class="sep">·</span><button id="sound" type="button">sound on</button></span>
-  </footer>
+  <div id="tr" hidden>
+    <div class="btns">
+      <button id="bagbtn" class="ib" type="button" title="bag (i)" aria-label="bag"></button>
+      <button id="jbtn" class="ib" type="button" title="journal (j)" aria-label="journal"></button>
+      <button id="pausebtn" class="ib" type="button" title="pause (esc)" aria-label="pause"></button>
+    </div>
+    <div id="carry" class="panel" title="what Kip carries"></div>
+  </div>
+  <span id="status" hidden></span>
+  <div id="reel" class="panel" hidden>
+    <div id="rmsg"></div>
+    <div id="track"><div id="zone"></div><div id="needle"></div></div>
+    <div class="pips"><div id="hits"></div><div id="misses"></div></div>
+  </div>
+  <div id="dialog" class="panel" hidden>
+    <canvas id="portrait" width="11" height="11"></canvas>
+    <div><div id="dname"></div><div id="dtext"></div></div>
+    <span id="dtap" class="muted">tap ▸</span>
+  </div>
+  <div id="charge" class="panel" hidden><span class="muted">cast</span><div><i></i></div></div>
+  <div id="build" class="panel" hidden></div>
+  <div id="sheet" class="panel" hidden></div>
+  <div id="journal" class="panel" hidden></div>
+  <div id="hand" class="panel" hidden><div class="what"></div><div class="row"></div></div>
+  <div id="toast" class="panel" hidden></div>
+  <div id="bagp" class="panel" hidden></div>
+  <div id="daycard"></div>
+</div>
+<div id="title" class="veil" hidden><div class="card">
+  <img id="logo" class="px" src="logo.png" alt="Bloomtide" width="90" height="22">
+  <div class="tag">a cozy seaside year</div>
+  <div class="menu" id="tmenu"></div>
+  <div class="foot" id="tfoot">arrow keys and enter, or click</div>
+</div></div>
+<div id="pause" class="veil" hidden><div class="card">
+  <h1 id="ph">paused</h1>
+  <div class="sub" id="psub"></div>
+  <div class="menu" id="pmenu"></div>
+  <div class="foot" id="pfoot"></div>
+</div></div>
+<div id="splash"><div class="in">
+  <img id="slogo" class="px" src="logo.png" alt="Bloomtide" width="90" height="22">
+  <div class="tag">a cozy seaside year</div>
+  <div id="bar"><i></i></div>
+  <div class="err muted" id="serr" hidden></div>
 </div></div>
 <div id="rulesbox" hidden><div class="panel">
   <h1>how to play</h1>
   <p>Dad's fish stall has a bill to pay at the end of every season: four seasons, seven days each, one year. Fish, grow and sell flowers to keep the stall open.</p>
-  <p class="keys">walk with wasd or the arrow keys. e or space uses what's in front of you. hold the right mouse button to wind up a cast and let go to throw it at the cursor: the longer you hold, the further it goes. left click swings the rod, which cuts weeds. 1 to 3 pick what kip holds: the rod, seeds to sow or a flower to give (press a slot again to switch seeds or flowers). casting needs the rod in hand. at home, b opens the building picker. i or tab opens the bag, j the journal. the world fills the window; press boxed at the bottom for the smaller framed view.</p>
+  <p class="keys">walk with wasd or the arrow keys. e or space uses what's in front of you. hold the right mouse button to wind up a cast and let go to throw it at the cursor: the longer you hold, the further it goes. left click swings the rod, which cuts weeds. 1 to 3 pick what kip holds: the rod, seeds to sow or a flower to give (press a slot again to switch seeds or flowers). casting needs the rod in hand. at home, b opens the building picker. i or tab opens the bag, j the journal. the world fills the window; press boxed at the bottom for the smaller framed view. esc or p pauses the game, i opens the bag and j the journal.</p>
   <p>townsfolk wait in the square with orders: bring what they ask before it's due for good pay, and after three orders they'll give you something special. every Florble has a favourite flower: hold it out to win one over in a single go, or to make a friend bloom more. the wood gets rarer the further west you go, with gold chests and keepsakes, and once you've made a friend, fairy rings take you home in a step.</p>
   <p class="thumbs">put your left thumb anywhere on the left of the screen to walk: push further to go faster. hold CAST to wind up a throw, steer it with the stick or by sliding off the button, and let go to throw. SWING swings the rod, which cuts weeds. USE uses what's in front of you. at home BUILD opens the building picker. you can also tap a person, a stall or a thing to go and use it. the three slots at the bottom pick what kip holds: the rod, seeds or a flower to give. CAST shows while the rod is in hand. tap a slot again to switch. tap the bag at the top right to see everything you carry.</p>
   <p>cast into water to fish (tap when the needle is in the yellow), or onto a seed pod or crate to reel it in. each season brings its own fish and its own flowers in bloom.</p>
   <p>there are three places. home has your cottage and a field: plant seeds anywhere in it and build paths, fences, flower boxes, benches, lamps and Florble houses. the road north of home leads to town, where Dad's fish shop and your flower shop are. walk in to sell, and upgrade each shop at its counter. the last day of each season is market day, with more shoppers.</p>
   <p>the forest, west of town, grows a new way every morning. find wild flowers, chests, Mum's little tins and shy Florbles there. pat a Florble until it trusts you, and it moves to your field to plant and share blooms.</p>
-  <p class="muted">the game saves each morning in this browser. tap to close</p>
+  <p class="muted">the game saves each morning in this browser. tap or esc to close</p>
 </div></div>
 <script>
 // Keep hold of every audio context the game opens, so the page can wake sound on the first
-// touch and close it when the page goes away. The engine itself pauses sound and the game clock
-// while the tab is hidden.
+// touch or key and close it when the page goes away. The engine itself pauses sound and the
+// game clock while the tab is hidden.
 (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
@@ -198,13 +252,15 @@ body.touch #bagp button.row { min-height: 34px; }
 })();
 </script>
 <script type="module">
-import init, { bt_ui, bt_act, bt_sound, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./game.js";
+import init, { bt_ui, bt_act, bt_sound, bt_music, bt_pause, bt_quit, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./game.js";
 {
+const WASM = "./bt-b764f2600f2b.wasm";
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
-const W = 360, H = 280, MAXW = 640, MAXH = 400;
-const SAVE = "bloomtide.save.v1", MOTION = "bloomtide.motion", VIEW = "bloomtide.view";
-// The world's size in game pixels: 360x280 in the box, or the window's shape when full.
+const W = 360, H = 280, MAXW = 640, MAXH = 400, LOGO_W = 90, LOGO_H = 22;
+const SAVE = "bloomtide.save.v1", MOTION = "bloomtide.motion", SOUND = "bloomtide.sound", MUSIC = "bloomtide.music";
+const SEASON_NAMES = ["spring", "summer", "autumn", "winter"];
+// The world's size in game pixels: the window's shape, at a whole number of device pixels each.
 let VW = W, VH = H, sentView = "";
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -214,66 +270,37 @@ const store = {
 
 // Touch is on when the main pointer is coarse, or from the first finger on the screen.
 let touch = false, ready = false;
-// Full screen: the world fills the window and the words sit over it. On unless turned off.
-let full = store.get(VIEW) !== "box";
-function arrange() {
-  document.body.classList.toggle("full", full);
-  $("viewbtn").textContent = full ? "boxed" : "full screen";
-  if (touch || full) { $("hl").append($("status"), $("orders")); $("fr").prepend($("rules")); }
-  else { $("col").querySelector("footer").prepend($("status")); $("hr").append($("rules")); $("stage").append($("orders")); }
-}
-function setFull(on) {
-  full = on;
-  store.set(VIEW, on ? "full" : "box");
-  arrange();
-  fit();
-}
 function setTouch(on) {
   if (touch === on) return;
   touch = on;
   document.body.classList.toggle("touch", on);
-  arrange();
   if (ready) bt_touch(on);
+  $("tfoot").textContent = on ? "tap to choose" : "arrow keys and enter, or click";
   fit();
 }
 
 function fit() {
-  const vw = innerWidth, vh = innerHeight;
-  if (!touch && !full) {
-    VW = W; VH = H;
-    const k = Math.max(1, Math.floor(Math.min((vw - 24) / W, (vh - 96) / H)));
-    canvas.style.width = W * k + "px";
-    canvas.style.height = H * k + "px";
-    $("col").style.width = W * k + "px";
-    $("stage").style.left = $("stage").style.top = $("stage").style.width = $("stage").style.height = "";
-    return;
-  }
-  canvas.style.width = canvas.style.height = "";
-  $("col").style.width = "";
-  // Where the engine draws the town: a whole number of device pixels per game pixel, centred
-  // (euc_renderer's CanvasLayout with CanvasScale::Integer).
+  // A whole number of device pixels per game pixel, near 360x280, and as many game pixels as
+  // fill the window: more of the world shows, nothing is stretched. The engine centres the
+  // world in the canvas (CanvasScale::Integer); #stage is where it lands.
   const dpr = window.devicePixelRatio || 1;
   const r = canvas.getBoundingClientRect();
   const ow = Math.round(r.width * dpr), oh = Math.round(r.height * dpr);
-  if (full) {
-    // A whole number of device pixels per game pixel, near the boxed size, and as many game
-    // pixels as fill the window: more of the world shows, nothing is stretched.
-    let s = Math.max(1, Math.round(Math.min(ow / W, oh / H)));
-    s = Math.max(s, Math.ceil(ow / MAXW), Math.ceil(oh / MAXH));
-    VW = Math.max(240, Math.floor(ow / s)); VH = Math.max(180, Math.floor(oh / s));
-  } else { VW = W; VH = H; }
+  let s = Math.max(1, Math.round(Math.min(ow / W, oh / H)));
+  s = Math.max(s, Math.ceil(ow / MAXW), Math.ceil(oh / MAXH));
+  VW = Math.max(240, Math.floor(ow / s)); VH = Math.max(180, Math.floor(oh / s));
   const k = Math.max(1, Math.floor(Math.min(ow / VW, oh / VH)));
   const cw = VW * k / dpr, ch = VH * k / dpr;
   const left = r.left + Math.floor((ow - VW * k) / 2) / dpr, top = r.top + Math.floor((oh - VH * k) / 2) / dpr;
   const st = $("stage").style;
   st.left = left + "px"; st.top = top + "px"; st.width = cw + "px"; st.height = ch + "px";
-  const gut = left - 16;
-  document.body.classList.toggle("narrow", gut < 150);
-  document.documentElement.style.setProperty("--gut", Math.max(0, gut) + "px");
+  document.body.classList.toggle("narrow", cw < 560);
+  // The logo at a whole number of CSS pixels per logo pixel: as big as fits, up to x5.
+  const lk = Math.max(2, Math.min(5, Math.floor(Math.min(innerWidth * 0.8 / LOGO_W, innerHeight * 0.22 / LOGO_H))));
+  for (const id of ["logo", "slogo"]) { $(id).style.width = LOGO_W * lk + "px"; $(id).style.height = LOGO_H * lk + "px"; }
 }
 addEventListener("resize", fit);
 addEventListener("orientationchange", () => setTimeout(fit, 120));
-arrange();
 setTouch(matchMedia("(pointer: coarse)").matches);
 fit();
 
@@ -284,6 +311,9 @@ const ART = {
   seed: ["........", "..####..", ".#oo###.", ".######.", ".######.", "..####..", "...##...", "........"],
   rod: [".......#", "......#o", ".....#.o", "....#..o", "...#...o", "..#....o", ".#....oo", "#.......",],
   hammer: ["..####..", "..####..", "..####..", "...##...", "...##...", "...##...", "...##...", "...##..."],
+  bag: ["..####..", ".#....#.", "########", "#oooooo#", "#oo##oo#", "#oooooo#", "#oooooo#", "########"],
+  book: ["#######.", "#o#oooo#", "#o#oooo#", "#o#o##o#", "#o#oooo#", "#o#o##o#", "#o#oooo#", "#######."],
+  pause: ["........", ".##..##.", ".##..##.", ".##..##.", ".##..##.", ".##..##.", ".##..##.", "........"],
   keep: ["........", "...##...", "..#oo#..", ".#o###..", ".######.", "..####..", "...##...", "........"],
 };
 function icon(kind, colour, size) {
@@ -296,6 +326,7 @@ function icon(kind, colour, size) {
     if (ch === ".") return;
     if (kind === "rod") g.fillStyle = ch === "o" ? "#8b877f" : "#8a6a48";
     else if (kind === "hammer") g.fillStyle = y < 3 ? "#8b877f" : "#b08a64";
+    else if (kind === "bag" || kind === "book" || kind === "pause") g.fillStyle = ch === "o" ? (kind === "bag" ? "#e5cfa3" : "#faf6e2") : "#1c1b19";
     else if (kind === "keep") g.fillStyle = ch === "o" ? "#ffffff" : colour;
     else g.fillStyle = kind === "seed" ? (ch === "o" ? colour : "#b08a64")
       : ch === "o" ? (kind === "fish" ? "#1c1b19" : "#fffae8") : (kind === "flower" && y > 4 ? "#7fa06a" : colour);
@@ -321,7 +352,6 @@ function portrait(kind, colour) {
   p.hidden = !kind;
 }
 
-let last = "", sound = true, journalOpen = false, lastU = null, forget = false;
 function drawJournal(u) {
   const j = u.journal;
   if (!j) return;
@@ -399,36 +429,61 @@ function toggleJournal(on) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const show = (id, on) => { if ($(id).hidden === on) $(id).hidden = !on; };
 
-function header(u) {
-  if (u.mode === "title") return "a cozy seaside year";
-  const parts = [u.place, `${u.season} day ${u.dayOf}/7` + (u.market ? " · market day" : ""), u.clock,
-    `${u.goal} $${u.goalCost} due day ${u.goalDay}`];
-  if (u.notes) parts.push(`mum's notes ${u.notes}/5`);
-  return parts.join(" · ");
+
+// ---- The HUD ----------------------------------------------------------------------------
+
+const dayName = (d) => `${SEASON_NAMES[Math.min(3, Math.floor((d - 1) / 7))]} · day ${(d - 1) % 7 + 1}`;
+let carryKey = "";
+function drawCarry(u) {
+  const key = JSON.stringify([u.fish, u.flowers]);
+  if (key === carryKey) return;
+  carryKey = key;
+  const chip = (kind, colour, [n, cap]) => {
+    const s = document.createElement("span");
+    if (n >= cap) s.className = "full";
+    s.append(icon(kind, colour, 16), document.createTextNode(`${n}/${cap}`));
+    return s;
+  };
+  $("carry").replaceChildren(chip("fish", "#b8c2c4", u.fish), chip("flower", "#e8a8bc", u.flowers));
 }
 
+let dayKey = "", dayTimer = 0;
+function dayCard(u) {
+  if (u.mode === "title") { dayKey = ""; return; }
+  if (u.mode !== "play" && u.mode !== "fishing") return;
+  const k = `${u.season}/${u.dayOf}`;
+  if (k === dayKey) return;
+  dayKey = k;
+  const el = $("daycard");
+  el.innerHTML = `<b>${esc(u.season)}</b><span>day ${u.dayOf} of 7${u.market ? " · market day" : ""}</span>`;
+  el.classList.add("show");
+  clearTimeout(dayTimer);
+  dayTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+let last = "", journalOpen = false, lastU = null;
 function draw(u) {
-  $("loading").hidden = true;
-  $("money").textContent = "$" + u.money;
-  $("ctx").textContent = header(u);
+  const title = u.mode === "title";
+  const playing = u.mode === "play" || u.mode === "fishing";
+  show("hud", !title);
+  show("tr", !title);
+  show("status", !title && !!u.status);
+  if (!title) {
+    $("money").textContent = "$" + u.money;
+    $("where").textContent = u.place;
+    $("when").textContent = `${u.season} · day ${u.dayOf}/7 · ${u.clock}` + (u.market ? " · market day" : "");
+    const due = u.goalDay - u.day;
+    const need = Math.max(0, u.goalCost - u.money);
+    $("goal").innerHTML = `${esc(u.goal)}: <b>$${u.goalCost}</b> ${due <= 0 ? "due today" : `in ${due} day${due === 1 ? "" : "s"}`}` +
+      (need > 0 ? ` · $${need} to go` : " · ✓");
+    $("status").textContent = u.status;
+    $("status2").textContent = u.status;
+    drawCarry(u);
+  }
   $("charge").hidden = u.charge === undefined;
   if (u.charge !== undefined) $("charge").querySelector("i").style.width = u.charge * 100 + "%";
   $("build").hidden = !u.build;
   if (u.build) $("build").innerHTML = u.build.items.map((b, i) => `<span class="${i === u.build.sel ? "on" : ""}${b.price > u.money ? " poor" : ""}">${esc(b.name.toLowerCase())}<em>$${b.price}</em></span>`).join("");
-  $("status").textContent = u.status;
-
-  const inv = $("inv");
-  const showInv = u.mode !== "title" && u.items.length > 0;
-  inv.hidden = !showInv;
-  if (showInv) {
-    inv.replaceChildren(...u.items.slice(0, 8).map((it) => {
-      const s = document.createElement("div");
-      s.className = "slot"; s.title = it.name;
-      s.append(icon(it.kind, it.c));
-      const n = document.createElement("b"); n.textContent = it.n; s.append(n);
-      return s;
-    }));
-  }
 
   const d = u.dialog;
   $("dialog").hidden = !d;
@@ -437,6 +492,7 @@ function draw(u) {
     $("dname").hidden = !d.name;
     $("dtext").textContent = d.text;
     $("dtext").className = d.name ? "" : "muted";
+    $("dtap").textContent = touch ? "tap ▸" : "e ▸";
     portrait(d.portrait, d.c);
   }
 
@@ -444,7 +500,7 @@ function draw(u) {
   const reel = !d && f && f.phase !== "landed" && f.phase !== "lost";
   $("reel").hidden = !reel;
   if (reel) {
-    $("rmsg").textContent = { casting: "casting…", waiting: "wait for a bite…", bite: "a bite! tap now", reeling: "tap when the needle is in the yellow" }[f.phase];
+    $("rmsg").textContent = { casting: "casting…", waiting: "wait for a bite…", bite: touch ? "a bite! tap now" : "a bite! e or click now", reeling: touch ? "tap when the needle is in the yellow" : "e or click when the needle is in the yellow" }[f.phase];
     $("track").style.visibility = f.phase === "reeling" ? "visible" : "hidden";
     $("zone").style.left = (f.zone - f.half) * 100 + "%";
     $("zone").style.width = f.half * 200 + "%";
@@ -454,36 +510,182 @@ function draw(u) {
     $("misses").innerHTML = "<em>slips</em>" + Array.from({ length: 3 }, (_, i) => `<span class="${i < f.misses ? "on" : ""}"></span>`).join("");
   }
 
+  const prev = lastU;
   lastU = u;
   if (journalOpen) drawJournal(u);
   if (bagOpen) drawBag(u);
-  const playing = u.mode === "play" && !d;
-  drawHand(u, playing && !reel && u.charge === undefined && !u.build);
-  drawOrders(u, u.mode === "play");
+  drawHand(u, u.mode === "play" && !d && !reel && u.charge === undefined && !u.build);
+  drawOrders(u, !title);
   show("toast", !!u.toast && u.mode === "play");
   if (u.toast && $("toast").textContent !== u.toast) $("toast").textContent = u.toast;
-  if (u.mode !== "play" && bagOpen) toggleBag(false);
+  if (!playing && bagOpen) toggleBag(false);
+  if (!playing && paused) closePause();
+  dayCard(u);
 
   const sheet = $("sheet");
   let html = "";
-  if (u.mode === "title") {
-    if (u.continueDay) {
-      html = `<h1>bloom &amp; tide</h1><div class="muted">a cozy seaside year</div><p>tap to carry on from day ${u.continueDay} ▸</p>` +
-        `<button class="new" type="button" data-new="1">${forget ? `tap again to forget day ${u.continueDay}` : "start a new year"}</button>`;
-    } else {
-      html = `<h1>bloom &amp; tide</h1><div class="muted">a cozy seaside year</div><p>tap to start ▸</p>`;
-    }
-  } else if (u.summary) {
+  if (u.summary) {
     const s = u.summary;
     html = `<h1>end of day ${s.day}</h1>` + s.rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><i></i><span>${esc(b)}</span></div>`).join("") +
-      `<p class="muted">${esc(s.note)}</p>` + (s.warn ? `<p>${esc(s.warn)}</p>` : "") + (s.ready ? `<p>sleep ▸</p>` : "");
+      `<p class="muted">${esc(s.note)}</p>` + (s.warn ? `<p>${esc(s.warn)}</p>` : "") + (s.ready ? `<p>${touch ? "tap" : "e"} to sleep ▸</p>` : "");
   } else if (u.ending) {
-    html = `<h1>${esc(u.ending.title)}</h1><div>${esc(u.ending.sub)}</div><p class="muted">${u.ending.won ? "tap to start a new year" : "tap to try spring again"}</p>`;
+    html = `<h1>${esc(u.ending.title)}</h1><div>${esc(u.ending.sub)}</div><p class="muted">${u.ending.won ? "start a new year ▸" : "try spring again ▸"}</p>`;
   }
   sheet.hidden = !html;
   if (html && sheet.innerHTML !== html) sheet.innerHTML = html;
 
+  // The title's menu, built when the title appears or what it offers changes.
+  $("title").hidden = !title;
+  if (title && (!prev || prev.mode !== "title" || prev.continueDay !== u.continueDay)) titleMain();
+  if (title && !splashGone) leaveSplash();
 }
+
+// ---- Menus --------------------------------------------------------------------------------
+
+// One menu answers the keys at a time: the pause menu over the title's. Each row is
+// { label, right, go, gap }.
+const menus = { title: { el: $("tmenu"), items: [], sel: 0, back: null }, pause: { el: $("pmenu"), items: [], sel: 0, back: null } };
+function setMenu(name, items, back, sel = 0) {
+  const m = menus[name];
+  m.items = items; m.back = back; m.sel = Math.max(0, Math.min(sel, items.length - 1));
+  m.el.replaceChildren(...items.map((it, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = (i === m.sel ? "on" : "") + (it.gap ? " gap" : "");
+    b.innerHTML = `<span>${esc(it.label)}</span>` + (it.right ? `<span class="r">${esc(it.right)}</span>` : "");
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pick(name, i); });
+    b.addEventListener("click", (e) => { e.stopPropagation(); wakeAudio(); pick(name, i); it.go(); });
+    return b;
+  }));
+}
+function pick(name, i) {
+  const m = menus[name];
+  m.sel = i;
+  [...m.el.children].forEach((b, j) => b.classList.toggle("on", j === i));
+}
+function activeMenu() {
+  if (!$("rulesbox").hidden || journalOpen || bagOpen) return null;
+  if (!$("pause").hidden) return "pause";
+  if (!$("title").hidden && splashGone) return "title";
+  return null;
+}
+
+function onOff(v) { return v ? "on" : "off"; }
+function settingsItems(back) {
+  return [
+    { label: "sound", right: onOff(sound), go: () => { setSound(!sound); back(true); } },
+    { label: "music", right: onOff(music), go: () => { setMusic(!music); back(true); } },
+    { label: "motion", right: calm ? "calm" : "on", go: () => { calm = !calm; store.set(MOTION, calm ? "off" : "on"); applyMotion(); back(true); } },
+  ];
+}
+
+// The title.
+function titleMain(sel = 0) {
+  const u = lastU, d = u && u.continueDay;
+  const items = d
+    ? [{ label: "continue", right: dayName(d), go: startYear }, { label: "new year", go: confirmNew }]
+    : [{ label: "start a new year", go: startYear }];
+  items.push({ label: "how to play", go: rules, gap: true }, { label: "settings", go: () => titleSettings() });
+  setMenu("title", items, null, sel);
+}
+function titleSettings(again) {
+  const sel = again ? menus.title.sel : 0;
+  setMenu("title", [...settingsItems(titleSettings), { label: "back", go: () => titleMain(lastU.continueDay ? 3 : 2), gap: true }],
+    () => titleMain(lastU.continueDay ? 3 : 2), sel);
+}
+function confirmNew() {
+  const d = lastU.continueDay;
+  setMenu("title", [
+    { label: "keep my year", right: dayName(d), go: () => titleMain(1) },
+    { label: "start over", right: `forget day ${d}`, go: () => { store.del(SAVE); bt_load(""); bt_act(); } },
+  ], () => titleMain(1));
+}
+function startYear() {
+  bt_act();
+  canvas.focus();
+}
+
+// Pause.
+let paused = false;
+function openPause() {
+  if (paused || !lastU || (lastU.mode !== "play" && lastU.mode !== "fishing")) return;
+  paused = true;
+  bt_pause(true);
+  $("pause").hidden = false;
+  pauseMain();
+}
+function closePause() {
+  if (!paused) return;
+  paused = false;
+  bt_pause(false);
+  $("pause").hidden = true;
+  toggleJournal(false);
+  toggleBag(false);
+  canvas.focus();
+}
+function pauseMain(sel = 0) {
+  const u = lastU;
+  $("ph").textContent = "paused";
+  $("psub").textContent = u ? `${u.season} · day ${u.dayOf} of 7 · ${u.clock}` : "";
+  $("pfoot").textContent = touch ? "" : "esc to carry on";
+  setMenu("pause", [
+    { label: "carry on", go: closePause },
+    { label: "bag", right: touch ? "" : "i", go: () => toggleBag(true) },
+    { label: "journal", right: touch ? "" : "j", go: () => toggleJournal(true) },
+    { label: "how to play", go: rules, gap: true },
+    { label: "settings", go: () => pauseSettings() },
+    { label: "back to the title", right: "saved this morning", go: quitToTitle, gap: true },
+  ], closePause, sel);
+}
+function pauseSettings(again) {
+  $("ph").textContent = "settings";
+  $("psub").textContent = "";
+  setMenu("pause", [...settingsItems(pauseSettings), { label: "back", go: () => pauseMain(4), gap: true }], () => pauseMain(4), again ? menus.pause.sel : 0);
+}
+function quitToTitle() {
+  paused = false;
+  $("pause").hidden = true;
+  bt_quit();
+  bt_load(store.get(SAVE) || "");
+  last = "";
+}
+function rules() {
+  for (const p of document.querySelectorAll("#rulesbox .keys")) p.hidden = touch;
+  for (const p of document.querySelectorAll("#rulesbox .thumbs")) p.hidden = !touch;
+  $("rulesbox").hidden = false;
+}
+
+// ---- The splash ---------------------------------------------------------------------------
+
+const shownAt = performance.now();
+let splashGone = false;
+function leaveSplash() {
+  splashGone = true;
+  // At least a moment on the logo, so it doesn't flash past on a fast connection.
+  setTimeout(() => { $("splash").classList.add("out"); setTimeout(() => { $("splash").hidden = true; }, 520); }, Math.max(0, 1100 - (performance.now() - shownAt)));
+}
+const bar = (k) => { $("bar").querySelector("i").style.width = Math.round(Math.min(1, k) * 100) + "%"; };
+async function fetchWasm() {
+  const res = await fetch(WASM);
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  if (!res.body || !res.body.getReader) { bar(0.9); return res; }
+  // Content-Length is the compressed size when the server compresses, so the bar runs on
+  // the module's own size (about 8 MB) when that is larger.
+  const total = Math.max(+res.headers.get("content-length") || 0, 8.2e6);
+  const reader = res.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    got += value.length;
+    bar(got / total * 0.92);
+  }
+  bar(0.95);
+  return new Response(new Blob(parts), { headers: { "Content-Type": "application/wasm" } });
+}
+
+// ---- Saving and the frame loop ------------------------------------------------------------
 
 function persist() {
   const line = bt_take_save();
@@ -493,8 +695,8 @@ function persist() {
 
 function loop() {
   try {
-    const v = full ? VW + "x" + VH : "box";
-    if (v !== sentView) { if (full) bt_view(VW, VH); else bt_view(0, 0); sentView = v; }
+    const v = VW + "x" + VH;
+    if (v !== sentView) { bt_view(VW, VH); sentView = v; }
     const s = bt_ui();
     if (s && s !== last) { last = s; draw(JSON.parse(s)); }
     persist();
@@ -502,9 +704,11 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
+// ---- Input --------------------------------------------------------------------------------
+
 // Mouse: hold right to wind up a cast at the cursor, left click to swing the rod.
 const at = (e) => {
-  const r = (touch || full ? $("stage") : canvas).getBoundingClientRect();
+  const r = $("stage").getBoundingClientRect();
   return [(e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * VH];
 };
 let charging = false;
@@ -512,7 +716,7 @@ canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 canvas.addEventListener("pointerdown", (e) => {
   canvas.focus();
   e.preventDefault();
-  if (e.pointerType !== "mouse") return;
+  if (e.pointerType !== "mouse" || paused || !lastU || lastU.mode === "title") return;
   const [x, y] = at(e);
   if (e.button === 2) { charging = true; bt_pointer(0, x, y); }
   else if (e.button === 0) bt_pointer(2, x, y);
@@ -521,8 +725,7 @@ addEventListener("pointerup", (e) => {
   if (charging && e.button === 2) { charging = false; const [x, y] = at(e); bt_pointer(1, x, y); }
 });
 
-// Touch: the engine has the canvas (its stick, thumb buttons and taps). The page only notes
-// that a finger is in use and wakes sound on the first one.
+// Sound wakes on the first touch, click or key (browsers keep it asleep until then).
 let audioWoken = false;
 function wakeAudio() {
   if (audioWoken) return;
@@ -530,93 +733,110 @@ function wakeAudio() {
   audible();
 }
 document.addEventListener("pointerdown", (e) => {
-  if (e.pointerType === "mouse") return;
-  if (!touch) setTouch(true);
   wakeAudio();
+  if (e.pointerType !== "mouse" && !touch) setTouch(true);
 });
 
-// Panels: a tap is the same as E. "start a new year" on the title asks twice, then forgets.
+// Panels: a tap is the same as E.
 for (const id of ["dialog", "reel", "sheet"]) $(id).addEventListener("pointerdown", (e) => {
   e.preventDefault(); e.stopPropagation();
   canvas.focus();
-  if (!touch && e.pointerType !== "mouse") setTouch(true);
-  wakeAudio();
-  if (id === "sheet" && e.target.closest("[data-new]")) {
-    if (!forget) { forget = true; last = ""; return; }
-    forget = false;
-    store.del(SAVE);
-    bt_load("");
-    last = "";
-    return;
-  }
-  forget = false;
   bt_act();
 });
 
 // No page zoom, scroll or long-press menu while playing by touch.
 for (const ev of ["gesturestart", "gesturechange", "dblclick"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
-document.addEventListener("touchmove", (e) => { if (touch && !e.target.closest("#rulesbox .panel, #journal")) e.preventDefault(); }, { passive: false });
+document.addEventListener("touchmove", (e) => { if (touch && !e.target.closest("#rulesbox .panel, #journal, #bagp")) e.preventDefault(); }, { passive: false });
 document.addEventListener("contextmenu", (e) => { if (touch) e.preventDefault(); });
 
-function audible() {
-  const on = sound;
-  for (const c of window.__btAudio || []) { (on ? c.resume() : c.suspend()).catch(() => {}); }
-}
-$("jbtn").addEventListener("click", () => { toggleJournal(); canvas.focus(); });
-$("viewbtn").addEventListener("click", () => { setFull(!full); canvas.focus(); });
-$("bagbtn").addEventListener("click", () => { toggleBag(); canvas.focus(); });
-$("inv").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); wakeAudio(); toggleBag(); });
+$("bagbtn").addEventListener("click", (e) => { e.stopPropagation(); toggleBag(); canvas.focus(); });
+$("jbtn").addEventListener("click", (e) => { e.stopPropagation(); toggleJournal(); canvas.focus(); });
+$("pausebtn").addEventListener("click", (e) => { e.stopPropagation(); paused ? closePause() : openPause(); });
+$("carry").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); toggleBag(); });
 $("hand").addEventListener("pointerdown", (e) => {
   e.preventDefault(); e.stopPropagation();
   canvas.focus();
-  wakeAudio();
   const sl = e.target.closest("[data-slot]");
   if (sl && ready) bt_slot(+sl.dataset.slot);
 });
 $("bagp").addEventListener("pointerdown", (e) => {
   e.preventDefault(); e.stopPropagation();
   const r = e.target.closest("[data-sp]");
-  if (r && ready) bt_pick(r.dataset.seed === "1", +r.dataset.sp);
+  // Holding something out is a move in the world, so it ends the pause too.
+  if (r && ready) { if (paused) closePause(); bt_pick(r.dataset.seed === "1", +r.dataset.sp); }
   toggleBag(false);
   canvas.focus();
 });
 $("journal").addEventListener("pointerdown", (e) => { e.stopPropagation(); toggleJournal(false); });
+$("rulesbox").addEventListener("click", () => { $("rulesbox").hidden = true; canvas.focus(); });
+
+const MENU_KEYS = { ArrowUp: -1, ArrowDown: 1, w: -1, s: 1, W: -1, S: 1 };
 window.addEventListener("keydown", (e) => {
-  if (e.key === "j" || e.key === "J") toggleJournal();
-  else if (e.key === "i" || e.key === "I" || e.key === "Tab") { e.preventDefault(); if (lastU && lastU.mode === "play") toggleBag(); }
-  else if (e.key === "Escape") { toggleJournal(false); toggleBag(false); }
+  wakeAudio();
+  const k = e.key;
+  const name = activeMenu();
+  if (name && menus[name].items.length) {
+    const m = menus[name];
+    if (k in MENU_KEYS) { e.preventDefault(); pick(name, (m.sel + MENU_KEYS[k] + m.items.length) % m.items.length); return; }
+    if (k === "Enter" || k === " " || k === "e" || k === "E") { e.preventDefault(); if (!e.repeat) m.items[m.sel].go(); return; }
+    if (k === "Escape" || k === "Backspace") { e.preventDefault(); if (m.back) m.back(); return; }
+    if ((k === "p" || k === "P") && name === "pause") { closePause(); return; }
+    return;
+  }
+  if (k === "Escape") {
+    if (!$("rulesbox").hidden) $("rulesbox").hidden = true;
+    else if (journalOpen) toggleJournal(false);
+    else if (bagOpen) toggleBag(false);
+    else openPause();
+    return;
+  }
+  if (!$("rulesbox").hidden) { if (k === "Enter" || k === " ") $("rulesbox").hidden = true; return; }
+  if (k === "p" || k === "P") openPause();
+  else if (k === "j" || k === "J") { if (lastU && lastU.mode !== "title") toggleJournal(); }
+  else if (k === "i" || k === "I" || k === "Tab") { e.preventDefault(); if (lastU && (lastU.mode === "play" || paused)) toggleBag(); }
 });
-$("sound").addEventListener("click", () => { sound = !sound; bt_sound(sound); audible(); $("sound").textContent = sound ? "sound on" : "sound off"; canvas.focus(); });
+// Leaving the tab or the window pauses, so the day doesn't run on without you.
+document.addEventListener("visibilitychange", () => { if (document.hidden) openPause(); });
+addEventListener("blur", () => { if (!touch) openPause(); });
+
+// ---- Settings -----------------------------------------------------------------------------
+
+let sound = store.get(SOUND) !== "off", music = store.get(MUSIC) !== "off";
+function audible() {
+  for (const c of window.__btAudio || []) { (sound ? c.resume() : c.suspend()).catch(() => {}); }
+}
+function setSound(on) { sound = on; store.set(SOUND, on ? "on" : "off"); if (ready) bt_sound(on); audible(); }
+function setMusic(on) { music = on; store.set(MUSIC, on ? "on" : "off"); if (ready) bt_music(on); }
 
 // Motion: the player's own switch, or the system's reduce-motion setting until they choose.
 const sysCalm = matchMedia("(prefers-reduced-motion: reduce)");
 let calm = store.get(MOTION) === null ? sysCalm.matches : store.get(MOTION) === "off";
-function applyMotion() {
-  $("motion").textContent = calm ? "motion off" : "motion on";
-  if (ready) bt_motion(calm);
-}
-$("motion").addEventListener("click", () => { calm = !calm; store.set(MOTION, calm ? "off" : "on"); applyMotion(); canvas.focus(); });
+function applyMotion() { if (ready) bt_motion(calm); }
 if (sysCalm.addEventListener) sysCalm.addEventListener("change", () => { if (store.get(MOTION) === null) { calm = sysCalm.matches; applyMotion(); } });
-applyMotion();
 
 addEventListener("pagehide", () => { for (const c of window.__btAudio || []) c.close().catch(() => {}); });
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
-$("rules").addEventListener("click", () => {
-  for (const p of document.querySelectorAll("#rulesbox .keys")) p.hidden = touch;
-  for (const p of document.querySelectorAll("#rulesbox .thumbs")) p.hidden = !touch;
-  $("rulesbox").hidden = false;
-});
-$("rulesbox").addEventListener("click", () => { $("rulesbox").hidden = true; canvas.focus(); });
 
-init("./bt-a853ab8101ef.wasm").then(() => {
+for (const [id, kind] of [["bagbtn", "bag"], ["jbtn", "book"], ["pausebtn", "pause"]]) {
+  $(id).prepend(icon(kind, null, touch ? 24 : 16));
+  const key = { bagbtn: "i", jbtn: "j", pausebtn: "esc" }[id];
+  if (key !== "esc") { const u = document.createElement("u"); u.textContent = key; $(id).append(u); }
+}
+
+init({ module_or_path: fetchWasm() }).then(() => {
   ready = true;
+  bar(1);
   bt_touch(touch);
   bt_motion(calm);
+  bt_sound(sound);
+  bt_music(music);
   bt_load(store.get(SAVE) || "");
   canvas.focus();
   requestAnimationFrame(loop);
 }).catch((err) => {
-  $("loading").textContent = "the game could not start: " + err;
+  $("serr").hidden = false;
+  $("serr").textContent = "Bloomtide could not start: " + err + ". Reloading the page usually fixes it.";
+  $("bar").hidden = true;
   console.error(err);
 });
 }
