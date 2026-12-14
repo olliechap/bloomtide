@@ -114,6 +114,11 @@ canvas.px, img.px { image-rendering: pixelated; }
 .slot { width: 22px; height: 22px; border: 1px solid var(--faint); position: relative; }
 .slot canvas { position: absolute; left: 2px; top: 2px; image-rendering: pixelated; }
 .slot b { position: absolute; right: -1px; bottom: -3px; font-size: 10px; font-weight: 400; color: var(--muted); }
+#catch { left: 50%; bottom: 10px; transform: translateX(-50%); padding: 8px 14px 8px 10px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+#catch.pop { animation: pop .18s steps(3) both; }
+@keyframes pop { from { transform: translateX(-50%) scale(.6); } to { transform: translateX(-50%) scale(1); } }
+#catch b { font-size: 15px; }
+#catch .new { background: #ffd60a; border: 1px solid var(--ink); padding: 0 5px; font-size: 11px; margin-left: 6px; }
 #toast { left: 50%; top: 8px; transform: translateX(-50%); padding: 4px 10px; font-weight: 600; white-space: nowrap; max-width: 60%; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
 #toast::before { content: "✿ "; color: #e8b84a; }
 
@@ -199,6 +204,7 @@ body.narrow #orders .o span em { display: none; }
     <div id="track"><div id="zone"></div><div id="needle"></div></div>
     <div class="pips"><div id="hits"></div><div id="misses"></div></div>
   </div>
+  <div id="catch" class="panel" hidden><span id="cicon"></span><div><b id="cname"></b><span id="cnew" class="new" hidden>new!</span><div id="cprice" class="muted"></div></div></div>
   <div id="dialog" class="panel" hidden>
     <canvas id="portrait" width="11" height="11"></canvas>
     <div><div id="dname"></div><div id="dtext"></div></div>
@@ -258,7 +264,7 @@ body.narrow #orders .o span em { display: none; }
 <script type="module">
 import init, { bt_ui, bt_act, bt_sound, bt_music, bt_pause, bt_quit, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./game.js";
 {
-const WASM = "./bt-b764f2600f2b.wasm";
+const WASM = "./bt-95efafc03247.wasm";
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
 const W = 360, H = 280, MAXW = 640, MAXH = 400, LOGO_W = 90, LOGO_H = 22;
@@ -514,6 +520,17 @@ function draw(u) {
     $("hits").innerHTML = "<em>pulls</em>" + Array.from({ length: f.pulls }, (_, i) => `<span class="${i < f.hits ? "on" : ""}"></span>`).join("");
     $("misses").innerHTML = "<em>slips</em>" + Array.from({ length: 3 }, (_, i) => `<span class="${i < f.misses ? "on" : ""}"></span>`).join("");
   }
+
+  // The catch: once the fish is out of the water and in Kip's hands, a card says what it is.
+  const landed = !d && f && f.phase === "landed" && f.t >= 0.45;
+  if (landed && $("catch").hidden) {
+    $("cicon").replaceChildren(icon("fish", f.c, 32));
+    $("cname").textContent = f.caught + "!";
+    $("cprice").textContent = f.price ? `sells for $${f.price}` : "not worth much";
+    $("cnew").hidden = !f.newKind;
+    $("catch").classList.remove("pop"); if (!calm) { void $("catch").offsetWidth; $("catch").classList.add("pop"); }
+  }
+  $("catch").hidden = !landed;
 
   const prev = lastU;
   lastU = u;
