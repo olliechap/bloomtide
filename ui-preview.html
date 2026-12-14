@@ -37,6 +37,10 @@ canvas.px, img.px { image-rendering: pixelated; }
 #when { font-variant-numeric: tabular-nums; }
 #goal { color: var(--muted); }
 #goal b { color: var(--ink); font-weight: 400; }
+#goal .gl { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+#goal .gb { flex: 1; height: 6px; border: 1px solid var(--ink); background: #fff; position: relative; }
+#goal .gb i { position: absolute; left: 0; top: 0; bottom: 0; background: #7bbfab; }
+#goal .gb.done i { background: var(--yellow, #ffd60a); }
 #orders { margin-top: 4px; padding-top: 3px; border-top: 1px solid var(--faint); }
 #orders .o { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
 #orders .o span { overflow: hidden; text-overflow: ellipsis; }
@@ -475,8 +479,9 @@ function draw(u) {
     $("when").textContent = `${u.season} · day ${u.dayOf}/7 · ${u.clock}` + (u.market ? " · market day" : "");
     const due = u.goalDay - u.day;
     const need = Math.max(0, u.goalCost - u.money);
-    $("goal").innerHTML = `${esc(u.goal)}: <b>$${u.goalCost}</b> ${due <= 0 ? "due today" : `in ${due} day${due === 1 ? "" : "s"}`}` +
-      (need > 0 ? ` · $${need} to go` : " · ✓");
+    const pct = Math.min(100, Math.round(100 * u.money / Math.max(1, u.goalCost)));
+    $("goal").innerHTML = `${esc(u.goal)} · <b>${due <= 0 ? "due today" : `${due} day${due === 1 ? "" : "s"} left`}</b>` +
+      `<span class="gl"><span class="gb${need > 0 ? "" : " done"}"><i style="width:${pct}%"></i></span><b>${need > 0 ? `$${need} to go` : "ready ✓"}</b></span>`;
     $("status").textContent = u.status;
     $("status2").textContent = u.status;
     drawCarry(u);
