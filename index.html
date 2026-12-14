@@ -542,7 +542,7 @@ function draw(u) {
   // The title's menu, built when the title appears or what it offers changes.
   $("title").hidden = !title;
   if (title && (!prev || prev.mode !== "title" || prev.continueDay !== u.continueDay)) titleMain();
-  if (title && !splashGone) leaveSplash();
+  if (!splashGone) leaveSplash();
 }
 
 // ---- Menus --------------------------------------------------------------------------------
