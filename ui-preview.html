@@ -243,7 +243,7 @@ body.narrow #orders .o span em { display: none; }
   <h1>how to play</h1>
   <p>Dad's fish stall has a bill to pay at the end of every season: four seasons, seven days each, one year. Fish, grow and sell flowers to keep the stall open.</p>
   <p class="keys">walk with wasd or the arrow keys. e or space uses what's in front of you. hold the right mouse button to wind up a cast and let go to throw it at the cursor: the longer you hold, the further it goes. left click swings the rod, which cuts weeds. 1 to 3 pick what kip holds: the rod, seeds to sow or a flower to give (press a slot again to switch seeds or flowers). casting needs the rod in hand. at home, b opens the building picker. i or tab opens the bag, j the journal. the world fills the window; press boxed at the bottom for the smaller framed view. esc or p pauses the game, i opens the bag and j the journal.</p>
-  <p>townsfolk wait in the square with orders: bring what they ask before it's due for good pay, and after three orders they'll give you something special. every Florble has a favourite flower: hold it out to win one over in a single go, or to make a friend bloom more. the wood gets rarer the further west you go, with gold chests and keepsakes, and once you've made a friend, fairy rings take you home in a step.</p>
+  <p>townsfolk wait in the square with orders: bring what they ask before it's due for good pay. each order wins a heart, their favourite thing wins two, and a birthday order wins three. at three hearts they give you something special, they tell you more of their story as you go, and at nine hearts you're best friends. every Florble has a favourite flower: hold it out to win one over in a single go, or to make a friend bloom more. the wood gets rarer the further west you go, with gold chests and keepsakes, and once you've made a friend, fairy rings take you home in a step.</p>
   <p class="thumbs">put your left thumb anywhere on the left of the screen to walk: push further to go faster. hold CAST to wind up a throw, steer it with the stick or by sliding off the button, and let go to throw. SWING swings the rod, which cuts weeds. USE uses what's in front of you. at home BUILD opens the building picker. you can also tap a person, a stall or a thing to go and use it. the three slots at the bottom pick what kip holds: the rod, seeds or a flower to give. CAST shows while the rod is in hand. tap a slot again to switch. tap the bag at the top right to see everything you carry.</p>
   <p>cast into water to fish (tap when the needle is in the yellow), or onto a seed pod or crate to reel it in. each season brings its own fish and its own flowers in bloom.</p>
   <p>there are three places. home has your cottage and a field: plant seeds anywhere in it and build paths, fences, flower boxes, benches, lamps and Florble houses (each one is a home for two more Florble friends). the wardrobe in the cottage sells clothes and hats for kip. the road north of home leads to town, where Dad's fish shop and your flower shop are. walk in to sell, and upgrade each shop at its counter. the last day of each season is market day, with more shoppers.</p>
@@ -266,7 +266,7 @@ body.narrow #orders .o span em { display: none; }
 <script type="module">
 import init, { bt_ui, bt_act, bt_sound, bt_music, bt_pause, bt_quit, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./preview.js";
 {
-const WASM = "./bt-16f2eaf7ec79.wasm";
+const WASM = "./bt-1705456590d4.wasm";
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
 const W = 360, H = 280, MAXW = 640, MAXH = 400, LOGO_W = 90, LOGO_H = 22;
@@ -373,7 +373,7 @@ function drawJournal(u) {
   const loves = j.florbles.filter((b) => b[1]).map(([n, , , love]) => `<div class="row${love ? "" : " no"}"><span>${esc(n)}</span><i></i><span>${love ? "loves " + esc(love) : "pat it to find out"}</span></div>`).join("") || `<p class="no">meet a Florble in the wood first.</p>`;
   const nk = j.keeps.filter((k) => k[2]).length;
   const keeps = j.keeps.map(([n, hint, got]) => got ? `<div class="row"><span>${esc(n)}</span></div>` : `<div class="row no"><span>??? <em>${esc(hint)}</em></span></div>`).join("");
-  const folk = j.folk.map(([n, role, fond, gifted]) => `<div class="row"><span>${esc(n)} <span class="no">${esc(role)}</span></span><i></i><span class="hearts">${"♥".repeat(fond)}<span class="no">${"♡".repeat(3 - fond)}</span>${gifted ? " ✿" : ""}</span></div>`).join("");
+  const folk = j.folk.map(([n, role, fond, gifted, best, loves, bday]) => `<div class="row"><span>${esc(n)} <span class="no">${esc(role)}${loves ? ` · loves ${esc(loves)}` : ""} · birthday day ${bday}</span></span><i></i><span class="hearts">${"♥".repeat(fond)}<span class="no">${"♡".repeat(Math.max(0, 9 - fond))}</span>${best ? " ★" : gifted ? " ✿" : ""}</span></div>`).join("");
   const miles = j.miles.map(([what, reward, done]) => `<div class="row${done ? "" : " no"}"><span>${done ? "✓" : "○"} ${esc(what)}: ${esc(reward)}</span></div>`).join("");
   const notes = j.notes.length ? j.notes.map((t) => `<p>"${esc(t)}"</p>`).join("") : `<p class="no">none yet. look for a little tin in the wood.</p>`;
   const html = `<h1>kip's journal</h1><div class="cols"><div><h2>fish ${nf}/${j.fish.length}</h2>${fish}</div><div><h2>florbles ${nb}/${j.florbles.length}</h2>${flo}<p class="muted">homes in your field: ${(j.yard || [0, 1])[0]} of ${(j.yard || [0, 1])[1]} filled. each florble house adds 2.</p><p class="muted">★ golden one caught · cm is your record</p></div></div>` +
@@ -428,7 +428,7 @@ function drawOrders(u, on) {
   const el = $("orders");
   show("orders", on && u.orders.length > 0);
   if (!on || !u.orders.length) return;
-  const html = `<em>orders</em>` + u.orders.map((o) => `<div class="o${o.have >= o.count ? " ready" : ""}${o.late ? " late" : ""}"><i style="background:${o.c}"></i><span><b>${esc(o.who.toLowerCase())}</b> ${o.have}/${o.count} ${esc(o.what)} <em>by ${o.due} · $${o.pay}</em></span></div>`).join("");
+  const html = `<em>orders</em>` + u.orders.map((o) => `<div class="o${o.have >= o.count ? " ready" : ""}${o.late ? " late" : ""}"><i style="background:${o.c}"></i><span><b>${esc(o.who.toLowerCase())}${o.bday ? " (birthday)" : ""}</b> ${o.have}/${o.count} ${esc(o.what)} <em>by ${o.due} · $${o.pay}</em></span></div>`).join("");
   if (html !== ordersKey) { ordersKey = html; el.innerHTML = html; }
 }
 
