@@ -7,7 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bloomtide UI preview</title>
 <meta name="claude:search" content="Bloomtide is a small cozy pixel game: you play Kip, a fisherman's son who fishes for Dad's stall, befriends flower creatures in a wild forest and opens a flower shop, over one year in a seaside town.">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bloomtide">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root { color-scheme: light; --ink: #1c1b19; --muted: #8b877f; --faint: #b3afa7; --signal: #ffd60a;
   --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
@@ -25,7 +30,7 @@ canvas.px, img.px { image-rendering: pixelated; }
 /* The world fills the window at a whole number of device pixels per game pixel; #stage is
    the rectangle it is drawn in, and everything in it sits over the world's own corners. */
 #euc-canvas { position: fixed; left: var(--sl); top: var(--st); width: calc(100vw - var(--sl) - var(--sr));
-  height: calc(100vh - var(--st) - var(--sb)); display: block; outline: none; image-rendering: pixelated; touch-action: none; }
+  height: calc(100vh - var(--st) - var(--sb)); height: calc(100dvh - var(--st) - var(--sb)); display: block; outline: none; image-rendering: pixelated; touch-action: none; }
 #stage { position: fixed; pointer-events: none; }
 #stage > * { pointer-events: auto; }
 
@@ -180,6 +185,11 @@ body.touch #hand .slot b { font-size: 12px; right: 2px; bottom: 0; }
 body.touch #bagp button.row { min-height: 34px; }
 body.narrow #hud { max-width: 56%; }
 body.narrow #orders .o span em { display: none; }
+/* Upright on a phone: the thumb buttons take the bottom right, so the hot bar and the build
+   bar sit at the bottom left, and the journal reads in one column. */
+body.touch.upright #hand { left: 8px; transform: none; }
+body.touch.upright #build { left: 8px; transform: none; flex-wrap: wrap; max-width: calc(100% - 214px); }
+body.touch.upright #journal .cols { grid-template-columns: 1fr; }
 #euc-canvas { background: #9cc url(preview.png) center / cover no-repeat; }
 </style>
 </head>
@@ -267,10 +277,10 @@ body.narrow #orders .o span em { display: none; }
 <script type="module">
 import init, { bt_ui, bt_act, bt_sound, bt_music, bt_pause, bt_quit, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./preview.js";
 {
-const WASM = "./bt-91710ee85e64.wasm";
+const WASM = "./bt-b2def09ca87f.wasm";
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
-const W = 360, H = 280, MAXW = 640, MAXH = 400, LOGO_W = 90, LOGO_H = 22;
+const W = 360, H = 280, MAXW = 640, MAXH = 560, LOGO_W = 90, LOGO_H = 22;
 const SAVE = "bloomtide.save.v1", MOTION = "bloomtide.motion", SOUND = "bloomtide.sound", MUSIC = "bloomtide.music";
 const SEASON_NAMES = ["spring", "summer", "autumn", "winter"];
 // The world's size in game pixels: the window's shape, at a whole number of device pixels each.
@@ -301,18 +311,21 @@ function fit() {
   const ow = Math.round(r.width * dpr), oh = Math.round(r.height * dpr);
   let s = Math.max(1, Math.round(Math.min(ow / W, oh / H)));
   s = Math.max(s, Math.ceil(ow / MAXW), Math.ceil(oh / MAXH));
-  VW = Math.max(240, Math.floor(ow / s)); VH = Math.max(180, Math.floor(oh / s));
+  VW = Math.max(200, Math.floor(ow / s)); VH = Math.max(180, Math.floor(oh / s));
   const k = Math.max(1, Math.floor(Math.min(ow / VW, oh / VH)));
   const cw = VW * k / dpr, ch = VH * k / dpr;
   const left = r.left + Math.floor((ow - VW * k) / 2) / dpr, top = r.top + Math.floor((oh - VH * k) / 2) / dpr;
   const st = $("stage").style;
   st.left = left + "px"; st.top = top + "px"; st.width = cw + "px"; st.height = ch + "px";
   document.body.classList.toggle("narrow", cw < 560);
+  // A phone held upright: the hot bar moves to the bottom left, clear of the thumb buttons.
+  document.body.classList.toggle("upright", ch > cw * 1.15);
   // The logo at a whole number of CSS pixels per logo pixel: as big as fits, up to x5.
   const lk = Math.max(2, Math.min(5, Math.floor(Math.min(innerWidth * 0.8 / LOGO_W, innerHeight * 0.22 / LOGO_H))));
   for (const id of ["logo", "slogo"]) { $(id).style.width = LOGO_W * lk + "px"; $(id).style.height = LOGO_H * lk + "px"; }
 }
 addEventListener("resize", fit);
+if (window.visualViewport) visualViewport.addEventListener("resize", fit);
 addEventListener("orientationchange", () => setTimeout(fit, 120));
 setTouch(matchMedia("(pointer: coarse)").matches);
 fit();
@@ -645,6 +658,7 @@ function openPause() {
   paused = true;
   bt_pause(true);
   $("pause").hidden = false;
+  keepAwake();
   pauseMain();
 }
 function closePause() {
@@ -652,6 +666,7 @@ function closePause() {
   paused = false;
   bt_pause(false);
   $("pause").hidden = true;
+  keepAwake();
   toggleJournal(false);
   toggleBag(false);
   canvas.focus();
@@ -829,7 +844,20 @@ window.addEventListener("keydown", (e) => {
   else if (k === "i" || k === "I" || k === "Tab") { e.preventDefault(); if (lastU && (lastU.mode === "play" || paused)) toggleBag(); }
 });
 // Leaving the tab or the window pauses, so the day doesn't run on without you.
-document.addEventListener("visibilitychange", () => { if (document.hidden) openPause(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) openPause(); else keepAwake(); });
+// On a phone the screen stays on while playing (a cast and a wait can outlast the dimming),
+// and may sleep again once paused.
+let wake = null;
+function keepAwake() {
+  const on = touch && !paused && !document.hidden;
+  if (on && !wake && navigator.wakeLock) {
+    wake = navigator.wakeLock.request("screen").then((l) => { l.addEventListener("release", () => { wake = null; }); return l; }).catch(() => { wake = null; return null; });
+  } else if (!on && wake) {
+    const w = wake; wake = null;
+    w.then((l) => l && l.release()).catch(() => {});
+  }
+}
+addEventListener("pointerdown", keepAwake);
 addEventListener("blur", () => { if (!touch) openPause(); });
 
 // ---- Settings -----------------------------------------------------------------------------
