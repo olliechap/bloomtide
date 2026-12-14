@@ -266,7 +266,7 @@ body.narrow #orders .o span em { display: none; }
 <script type="module">
 import init, { bt_ui, bt_act, bt_sound, bt_music, bt_pause, bt_quit, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./game.js";
 {
-const WASM = "./bt-d96e4b5ff1fc.wasm";
+const WASM = "./bt-91710ee85e64.wasm";
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
 const W = 360, H = 280, MAXW = 640, MAXH = 400, LOGO_W = 90, LOGO_H = 22;
@@ -384,7 +384,7 @@ function drawJournal(u) {
   const miles = j.miles.map(([what, reward, done]) => `<div class="row${done ? "" : " no"}"><span>${done ? "✓" : "○"} ${esc(what)}: ${esc(reward)}</span></div>`).join("");
   const notes = j.notes.length ? j.notes.map((t) => `<p>"${esc(t)}"</p>`).join("") : `<p class="no">none yet. look for a little tin in the wood.</p>`;
   const html = `<h1>kip's journal</h1><div class="cols"><div><h2>fish ${nf}/${j.fish.length}</h2>${fish}</div><div><h2>florbles ${nb}/${j.florbles.length}</h2>${flo}<p class="muted">homes in your field: ${(j.yard || [0, 1])[0]} of ${(j.yard || [0, 1])[1]} filled. each florble house adds 2.</p><p class="muted">★ golden one caught · cm is your record</p></div></div>` +
-    `<h2>favourite flowers</h2>${loves}<h2>keepsakes ${nk}/8</h2><div class="cols">${keeps}</div><h2>townsfolk</h2>${folk}<h2>collections</h2>${miles}` +
+    `<h2>favourite flowers</h2>${loves}<h2>keepsakes ${nk}/${j.keeps.length}</h2><div class="cols">${keeps}</div><h2>townsfolk</h2>${folk}<h2>collections</h2>${miles}` +
     `<h2>mum's notes ${j.notes.length}/5</h2>${notes}<p class="no">${touch ? "tap" : "j or tap"} to close</p>`;
   if ($("journal").innerHTML !== html) $("journal").innerHTML = html;
 }
