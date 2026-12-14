@@ -266,7 +266,7 @@ body.narrow #orders .o span em { display: none; }
 <script type="module">
 import init, { bt_ui, bt_act, bt_sound, bt_music, bt_pause, bt_quit, bt_pointer, bt_touch, bt_load, bt_take_save, bt_motion, bt_slot, bt_pick, bt_view } from "./game.js";
 {
-const WASM = "./bt-ddf412945659.wasm";
+const WASM = "./bt-d96e4b5ff1fc.wasm";
 const $ = (id) => document.getElementById(id);
 const canvas = $("euc-canvas");
 const W = 360, H = 280, MAXW = 640, MAXH = 400, LOGO_W = 90, LOGO_H = 22;
@@ -373,7 +373,10 @@ function drawJournal(u) {
   for (const f of j.fish) { const w = f[5] || ""; if (!spots.includes(w)) spots.push(w); }
   const fishRow = ([n, p, got, cm, gold, , when]) => got ? `<div class="row"><span>${gold ? "★ " : ""}${esc(n)}</span><i></i><span>${cm ? cm + " cm · " : ""}$${p}</span></div>` : `<div class="row no"><span>???${when ? " · " + esc(when) : ""}</span><i></i><span>$${p}</span></div>`;
   const fish = spots.map((w) => { const here = j.fish.filter((f) => (f[5] || "") === w); return `<h3>${esc(w)} ${here.filter((f) => f[2]).length}/${here.length}</h3>` + here.map(fishRow).join(""); }).join("");
-  const flo = j.florbles.map(([n, met, friend, , home]) => `<div class="row${met ? "" : " no"}"><span>${met ? esc(n) : "???"}</span><i></i><span>${home ? "at home" : friend ? "waiting in the wood" : met ? "shy" : ""}</span></div>`).join("");
+  const floRow = ([n, met, friend, , home, haunt]) => `<div class="row${met ? "" : " no"}"><span>${met ? esc(n) : "???"}</span><i></i><span>${home ? "at home" : friend ? (haunt === "the headland" ? "waiting on " : "waiting in ") + esc(haunt || "the wood") : met ? "shy" : ""}</span></div>`;
+  const haunts = [];
+  for (const b of j.florbles) { const w = b[5] || ""; if (!haunts.includes(w)) haunts.push(w); }
+  const flo = haunts.map((w) => { const here = j.florbles.filter((b) => (b[5] || "") === w); return (w ? `<h3>${esc(w)} ${here.filter((b) => b[2]).length}/${here.length}</h3>` : "") + here.map(floRow).join(""); }).join("");
   const loves = j.florbles.filter((b) => b[1]).map(([n, , , love]) => `<div class="row${love ? "" : " no"}"><span>${esc(n)}</span><i></i><span>${love ? "loves " + esc(love) : "pat it to find out"}</span></div>`).join("") || `<p class="no">meet a Florble in the wood first.</p>`;
   const nk = j.keeps.filter((k) => k[2]).length;
   const keeps = j.keeps.map(([n, hint, got]) => got ? `<div class="row"><span>${esc(n)}</span></div>` : `<div class="row no"><span>??? <em>${esc(hint)}</em></span></div>`).join("");
